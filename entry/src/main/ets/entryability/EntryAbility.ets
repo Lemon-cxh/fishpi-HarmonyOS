@@ -4,7 +4,7 @@ import { window } from '@kit.ArkUI';
 import { backgroundTaskManager } from '@kit.BackgroundTasksKit';
 import { StorageUtil } from '../util/StorageUtil';
 import { HttpUtil } from '../util/HttpUtil';
-import { ThemeUtil } from '../util/ThemeUtil';
+import { ThemeUtil, ThemeMode } from '../util/ThemeUtil';
 import { ResponsiveUtil } from '../util/ResponsiveUtil';
 import { ImmersiveUtil } from '../util/ImmersiveUtil';
 
@@ -22,7 +22,7 @@ export default class EntryAbility extends UIAbility {
     await StorageUtil.init(this.context);
 
     // 初始化主题系统
-    await ThemeUtil.init();
+    await ThemeUtil.init(this.context);
 
     // 初始化响应式布局系统
     await ResponsiveUtil.init();
@@ -87,7 +87,7 @@ export default class EntryAbility extends UIAbility {
   onConfigurationUpdate(newConfig: Configuration): void {
 
     // 通知主题系统配置变化
-    if (ThemeUtil.getThemeMode() === 'system') {
+    if (ThemeUtil.getThemeMode() === ThemeMode.SYSTEM) {
       const isDark = newConfig.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
       // 触发主题更新
       ThemeUtil.onSystemConfigurationUpdate(isDark);

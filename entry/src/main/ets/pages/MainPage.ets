@@ -1,133 +1,70 @@
-import { HttpUtil } from '../util/HttpUtil';
-import { StorageUtil } from '../util/StorageUtil';
-import { ThemeUtil, LightColorScheme, DarkColorScheme } from '../util/ThemeUtil';
-import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
-import { PrivateChatSession, PrivateChatListResponse } from '../model/Notification';
-import { UserInfo, UserInfoResponse } from '../model/User';
-import { ChatRoomComponent } from '../components/ChatRoomComponent';
-import { ArticleListComponent } from '../components/ArticleListComponent';
-import { HdsTabs, HdsTabsController, hdsMaterial, HdsBarStyle, HdsNavigation, HdsNavigationTitleMode, ScrollEffectType } from '@kit.UIDesignKit';
+import { MainViewModel } from '../viewmodel/MainViewModel';
+import { ChatRoomViewModel } from '../viewmodel/ChatRoomViewModel';
+import { ArticleListViewModel } from '../viewmodel/ArticleListViewModel';
+import { PrivateChatSession } from '../model/PrivateChat';
+import { ChatRoomView } from '../components/chat/ChatRoomView';
+import { ArticleListView } from '../components/article/ArticleListView';
+import { RouterConstants } from '../constants/RouterConstants';
+import { HdsTabs, HdsTabsController, hdsMaterial, HdsNavigation, ScrollEffectType } from '@kit.UIDesignKit';
 
-/**
- * Tab项接口
- */
 interface TabItem {
   title: string;
-  icon: string;
+  symbol: Resource;
 }
 
-/**
- * 主页面
- * 底部Tab导航容器，包含聊天室、文章、私聊、我的四个模块
- */
 @Entry
 @Component
 struct MainPage {
-  @State currentIndex: number = 0;
-  @State sessions: PrivateChatSession[] = [];
-  @State userInfo: UserInfo | null = null;
+  @State viewModel: MainViewModel = new MainViewModel();
+  @State chatRoomViewModel: ChatRoomViewModel = new ChatRoomViewModel();
+  @State articleListViewModel: ArticleListViewModel = new ArticleListViewModel();
+  @State bounceTrigger: number = 0;
 
-  // 状态栏和导航栏高度（用于避让）
   @StorageProp('topRectHeight') topRectHeight: number = 0;
   @StorageProp('bottomRectHeight') bottomRectHeight: number = 0;
 
-  // HdsTabs 控制器
   private hdsTabsController: HdsTabsController = new HdsTabsController();
-  
-  // 滚动控制器（用于标题栏滚动效果）
-  private scroller: Scroller = new Scroller();
 
-  // Tab配置
   private tabItems: TabItem[] = [
-    { title: '聊天室', icon: '💬' },
-    { title: '文章', icon: '📝' },
-    { title: '私聊', icon: '✉️' },
-    { title: '我的', icon: '👤' }
+    { title: '聊天室', symbol: $r('sys.symbol.ellipsis_message') },
+    { title: '文章', symbol: $r('sys.symbol.doc_plaintext_and_pencil') },
+    { title: '私聊', symbol: $r('sys.symbol.envelope') },
+    { title: '我的', symbol: $r('sys.symbol.person') }
   ];
 
-  /**
-   * 页面出现时初始化
-   */
   async aboutToAppear(): Promise<void> {
-    // 检查登录状态
-    const apiKey = await HttpUtil.loadApiKey();
-    
-    if (!apiKey) {
+    const isLoggedIn = await this.viewModel.checkLoginState();
+
+    if (!isLoggedIn) {
       try {
-        this.getUIContext().getRouter().replaceUrl({ url: 'pages/LoginPage' });
+        this.getUIContext().getRouter().replaceUrl({ url: RouterConstants.LOGIN_PAGE });
       } catch (err) {
         // 路由跳转失败
       }
       return;
     }
 
-    // 加载初始数据
-    await this.loadInitialData();
-  }
-
-  /**
-   * 加载初始数据
-   */
-  private async loadInitialData(): Promise<void> {
-    // 并行加载各模块数据
-    await Promise.all([
-      this.loadPrivateChatSessions(),
-      this.loadUserInfo()
-    ]);
-  }
-
-  /**
-   * 加载私聊会话
-   */
-  private async loadPrivateChatSessions(): Promise<void> {
-    try {
-      const response = await HttpUtil.get<PrivateChatListResponse>('/chat/get-list');
-
-      if (response.code === 0 && response.data && Array.isArray(response.data)) {
-        this.sessions = response.data;
-      } else {
-        this.sessions = [];
-      }
-    } catch (err) {
-      this.sessions = [];
-    }
-  }
-
-  /**
-   * 加载用户信息
-   */
-  private async loadUserInfo(): Promise<void> {
-    try {
-      const response = await HttpUtil.get<UserInfoResponse>('/api/user');
-
-      if (response.code === 0 && response.data) {
-        this.userInfo = response.data;
-      }
-    } catch (err) {
-      // 加载用户信息失败
-    }
+    await this.viewModel.loadInitialData();
+    this.chatRoomViewModel.init();
+    this.articleListViewModel.loadArticles(0);
   }
 
   build() {
-    // 使用 HdsNavigation 包裹整个应用，提供沉浸光感标题栏
     HdsNavigation() {
-      // 沉浸式迷你栏底部导航
       HdsTabs({ controller: this.hdsTabsController }) {
-        // 聊天室
         TabContent() {
-          ChatRoomComponent({ 
+          ChatRoomView({
+            viewModel: this.chatRoomViewModel,
             bottomPadding: 56 + (this.bottomRectHeight > 0 ? this.getUIContext().px2vp(this.bottomRectHeight) : 0)
           })
         }
         .tabBar(this.TabBarBuilder(0))
 
-        // 文章
         TabContent() {
-          ArticleListComponent({ showTitle: false })
+          ArticleListView({ viewModel: this.articleListViewModel, showTitle: false })
         }
         .tabBar(this.TabBarBuilder(1))
 
-        // 私聊
         TabContent() {
           Column() {
             this.PrivateChatContent()
@@ -137,7 +74,6 @@ struct MainPage {
         }
         .tabBar(this.TabBarBuilder(2))
 
-        // 我的
         TabContent() {
           Column() {
             this.ProfileContent()
@@ -147,29 +83,36 @@ struct MainPage {
         }
         .tabBar(this.TabBarBuilder(3))
       }
-      .barOverlap(true) // 页签栏悬浮于内容之上
-      .vertical(false) // 水平排列
-      .barPosition(BarPosition.End) // 页签栏置于容器底部
+      .barOverlap(true)
+      .vertical(false)
+      .barPosition(BarPosition.End)
       .barFloatingStyle({
         barBottomMargin: this.bottomRectHeight > 0 ? this.getUIContext().px2vp(this.bottomRectHeight) : 28,
-        barOpacity: 0.85, // 页签栏透明度，1表示不透明，0表示完全透明
+        barOpacity: 0.85,
         gradientMask: {
-          maskHeight: 80, // 渐变遮罩高度
-          maskColor: '#40F5F5F5' // 渐变遮罩颜色，带透明度
+          maskHeight: 80,
+          maskColor: $r('app.color.tab_bar_mask')
         },
         systemMaterialEffect: {
-          materialType: hdsMaterial.MaterialType.IMMERSIVE, // 沉浸材质
-          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE // 自适应级别，系统根据设备性能自动选择
+          materialType: hdsMaterial.MaterialType.IMMERSIVE,
+          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
         }
       })
       .onTabBarClick((index: number) => {
-        this.currentIndex = index;
+        this.viewModel.currentIndex = index;
+        this.bounceTrigger++;
+        if (index === 0 && this.chatRoomViewModel.onNeedScroll) {
+          this.chatRoomViewModel.onNeedScroll();
+        }
       })
+      .scrollable(false)
+      .animationDuration(300)
       .width('100%')
       .height('100%')
       .padding({ top: this.topRectHeight > 0 ? this.getUIContext().px2vp(this.topRectHeight) : 0 })
     }
     .titleBar({
+      enableComponentSafeArea: true,
       style: {
         scrollEffectOpts: {
           enableScrollEffect: true,
@@ -185,7 +128,7 @@ struct MainPage {
     .hideTitleBar(true)
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F5F5')
+    .backgroundColor($r('app.color.background_secondary'))
   }
 
   /**
@@ -194,45 +137,45 @@ struct MainPage {
   @Builder
   TabBarBuilder(index: number) {
     Column() {
-      Text(this.tabItems[index].icon)
+      SymbolGlyph(this.tabItems[index].symbol)
         .fontSize(24)
-        .margin({ bottom: 4 })
+        .fontColor([this.viewModel.currentIndex === index ? $r('app.color.brand') : $r('app.color.font_secondary')])
+        .fontWeight(this.viewModel.currentIndex === index ? FontWeight.Bold : FontWeight.Regular)
+        .symbolEffect(new BounceSymbolEffect(), this.viewModel.currentIndex === index ? this.bounceTrigger : 0)
 
       Text(this.tabItems[index].title)
         .fontSize(12)
-        .fontColor(this.currentIndex === index ? '#1890FF' : '#000000')
+        .margin({ top: 2 })
+        .fontColor(this.viewModel.currentIndex === index ? $r('app.color.brand') : $r('app.color.font_primary'))
     }
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Center)
   }
 
-  /**
-   * 私聊内容
-   */
   @Builder
   PrivateChatContent() {
     Column() {
       List() {
-        ForEach(this.sessions, (session: PrivateChatSession) => {
+        ForEach(this.viewModel.sessions, (session: PrivateChatSession) => {
           ListItem() {
             Row() {
               Image(session.receiverAvatar || '')
                 .width(50)
                 .height(50)
                 .borderRadius(25)
-                .backgroundColor('#E8E8E8')
+                .backgroundColor($r('app.color.background_tertiary'))
                 .margin({ right: 12 })
 
               Column() {
                 Text(session.receiverUserName)
                   .fontSize(16)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.font_primary'))
                   .fontWeight(FontWeight.Medium)
 
                 Text(session.preview || '暂无消息')
                   .fontSize(14)
-                  .fontColor('#999999')
+                  .fontColor($r('app.color.font_tertiary'))
                   .maxLines(1)
                   .margin({ top: 4 })
               }
@@ -240,6 +183,19 @@ struct MainPage {
               .layoutWeight(1)
             }
             .padding(16)
+            .onClick(() => {
+              try {
+                this.getUIContext().getRouter().pushUrl({
+                  url: RouterConstants.PRIVATE_CHAT_DETAIL_PAGE,
+                  params: {
+                    userName: session.receiverUserName,
+                    avatar: session.receiverAvatar
+                  }
+                });
+              } catch (err) {
+                // 路由跳转失败
+              }
+            })
           }
         }, (session: PrivateChatSession) => session.oId)
       }
@@ -250,30 +206,27 @@ struct MainPage {
     .height('100%')
   }
 
-  /**
-   * 我的内容
-   */
   @Builder
   ProfileContent() {
     Column() {
       List() {
         ListItem() {
           Row() {
-            Image(this.userInfo?.userAvatarURL || '')
+            Image(this.viewModel.userInfo?.userAvatarURL || '')
               .width(64)
               .height(64)
               .borderRadius(32)
-              .backgroundColor('#E8E8E8')
+              .backgroundColor($r('app.color.background_tertiary'))
 
             Column() {
-              Text(this.userInfo?.userName || '')
+              Text(this.viewModel.userInfo?.userName || '')
                 .fontSize(18)
-                .fontColor('#333333')
+                .fontColor($r('app.color.font_primary'))
                 .fontWeight(FontWeight.Bold)
 
-              Text(`积分: ${this.userInfo?.point || 0}`)
+              Text('积分: ' + String(this.viewModel.userInfo?.point || 0))
                 .fontSize(14)
-                .fontColor('#1890FF')
+                .fontColor($r('app.color.brand'))
                 .margin({ top: 4 })
             }
             .margin({ left: 16 })
@@ -286,34 +239,34 @@ struct MainPage {
           Column() {
             this.ProfileMenuItem('🔔', '通知中心', () => {
               try {
-                this.getUIContext().getRouter().pushUrl({ url: 'pages/NotificationPage' });
+                this.getUIContext().getRouter().pushUrl({ url: RouterConstants.NOTIFICATION_PAGE });
               } catch (err) {
                 // 路由跳转失败
               }
             })
             this.ProfileMenuItem('🌙', '清风明月', () => {
               try {
-                this.getUIContext().getRouter().pushUrl({ url: 'pages/BreezemoonPage' });
+                this.getUIContext().getRouter().pushUrl({ url: RouterConstants.BREEZEMOON_PAGE });
               } catch (err) {
                 // 路由跳转失败
               }
             })
             this.ProfileMenuItem('💰', '积分转账', () => {
               try {
-                this.getUIContext().getRouter().pushUrl({ url: 'pages/TransferPage' });
+                this.getUIContext().getRouter().pushUrl({ url: RouterConstants.TRANSFER_PAGE });
               } catch (err) {
                 // 路由跳转失败
               }
             })
             this.ProfileMenuItem('⚙️', '设置', () => {
               try {
-                this.getUIContext().getRouter().pushUrl({ url: 'pages/SettingsPage' });
+                this.getUIContext().getRouter().pushUrl({ url: RouterConstants.SETTINGS_PAGE });
               } catch (err) {
                 // 路由跳转失败
               }
             })
           }
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.background_primary'))
         }
       }
       .layoutWeight(1)
@@ -332,17 +285,17 @@ struct MainPage {
 
       Text(title)
         .fontSize(15)
-        .fontColor('#333333')
+        .fontColor($r('app.color.font_primary'))
 
       Blank()
 
       Text('>')
         .fontSize(14)
-        .fontColor('#CCCCCC')
+        .fontColor($r('app.color.icon_arrow'))
     }
     .height(56)
     .padding({ left: 16, right: 16 })
-    .border({ width: { bottom: 0.5 }, color: '#F0F0F0' })
+    .border({ width: { bottom: 0.5 }, color: $r('app.color.comp_divider') })
     .onClick(onClick)
   }
 }

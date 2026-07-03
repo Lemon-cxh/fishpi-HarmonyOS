@@ -5,6 +5,178 @@
       "value": "#FFFFFF"
     },
     {
+      "name": "brand",
+      "value": "#1890FF"
+    },
+    {
+      "name": "brand_light",
+      "value": "#E6F7FF"
+    },
+    {
+      "name": "brand_heavy",
+      "value": "#096DD9"
+    },
+    {
+      "name": "font_primary",
+      "value": "#182431"
+    },
+    {
+      "name": "font_secondary",
+      "value": "#99182431"
+    },
+    {
+      "name": "font_tertiary",
+      "value": "#66182431"
+    },
+    {
+      "name": "font_fourth",
+      "value": "#33182431"
+    },
+    {
+      "name": "font_emphasize",
+      "value": "#1890FF"
+    },
+    {
+      "name": "font_on_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "icon_primary",
+      "value": "#182431"
+    },
+    {
+      "name": "icon_secondary",
+      "value": "#99182431"
+    },
+    {
+      "name": "icon_tertiary",
+      "value": "#66182431"
+    },
+    {
+      "name": "icon_emphasize",
+      "value": "#1890FF"
+    },
+    {
+      "name": "background_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "background_secondary",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "background_tertiary",
+      "value": "#E5E5EA"
+    },
+    {
+      "name": "background_fourth",
+      "value": "#D1D1D6"
+    },
+    {
+      "name": "comp_background_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "comp_background_gray",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "comp_background_secondary",
+      "value": "#19000000"
+    },
+    {
+      "name": "comp_background_tertiary",
+      "value": "#0C000000"
+    },
+    {
+      "name": "comp_background_emphasize",
+      "value": "#1890FF"
+    },
+    {
+      "name": "comp_emphasize_secondary",
+      "value": "#331890FF"
+    },
+    {
+      "name": "comp_emphasize_tertiary",
+      "value": "#191890FF"
+    },
+    {
+      "name": "comp_divider",
+      "value": "#33182431"
+    },
+    {
+      "name": "comp_common_contrary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "color_warning",
+      "value": "#E84026"
+    },
+    {
+      "name": "color_alert",
+      "value": "#ED6F21"
+    },
+    {
+      "name": "color_confirm",
+      "value": "#64BB5C"
+    },
+    {
+      "name": "bubble_self",
+      "value": "#E3F2FD"
+    },
+    {
+      "name": "bubble_other",
+      "value": "#F0F0F0"
+    },
+    {
+      "name": "red_packet_bg",
+      "value": "#FFF1F0"
+    },
+    {
+      "name": "red_packet_fg",
+      "value": "#FF4D4F"
+    },
+    {
+      "name": "author_badge",
+      "value": "#FF6B6B"
+    },
+    {
+      "name": "reply_bg",
+      "value": "#F8F8F8"
+    },
+    {
+      "name": "code_text",
+      "value": "#D63384"
+    },
+    {
+      "name": "link_text",
+      "value": "#007AFF"
+    },
+    {
+      "name": "error_bg",
+      "value": "#26FF4D4F"
+    },
+    {
+      "name": "icon_arrow",
+      "value": "#CCCCCC"
+    },
+    {
+      "name": "tab_bar_mask",
+      "value": "#40F5F5F5"
+    },
+    {
+      "name": "dialog_overlay",
+      "value": "#99000000"
+    },
+    {
+      "name": "status_bar_content_light",
+      "value": "#000000"
+    },
+    {
+      "name": "status_bar_content_dark",
+      "value": "#FFFFFF"
+    },
+    {
       "name": "primary_color",
       "value": "#1890FF"
     },
@@ -13,11 +185,11 @@
       "value": "#F5F5F5"
     },
     {
-      "name": "text_primary",
+      "name": "text_primary_old",
       "value": "#333333"
     },
     {
-      "name": "text_secondary",
+      "name": "text_secondary_old",
       "value": "#666666"
     },
     {
@@ -27,6 +199,30 @@
     {
       "name": "divider_color",
       "value": "#E8E8E8"
+    },
+    {
+      "name": "material_background",
+      "value": "#CCE6E6E6"
+    },
+    {
+      "name": "light_background",
+      "value": "#33FFFFFF"
+    },
+    {
+      "name": "input_bar_background",
+      "value": "#CCF5F5F5"
+    },
+    {
+      "name": "card_background",
+      "value": "#E6FFFFFF"
+    },
+    {
+      "name": "modal_background",
+      "value": "#E6FFFFFF"
+    },
+    {
+      "name": "nav_bar_background",
+      "value": "#CCF5F5F5"
     }
   ]
 }

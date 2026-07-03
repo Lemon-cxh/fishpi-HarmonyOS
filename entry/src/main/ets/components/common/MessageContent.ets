@@ -31,23 +31,23 @@ export struct MessageContent {
       } else if (part.type === 'link') {
         Text(part.text)
           .fontSize(14)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.link_text'))
           .decoration({ type: TextDecorationType.Underline })
       } else if (part.type === 'code') {
         Text(part.text)
           .fontSize(13)
-          .fontColor('#d63384')
-          .backgroundColor('#f5f5f5')
+          .fontColor($r('app.color.code_text'))
+          .backgroundColor($r('app.color.background_secondary'))
           .padding({ left: 4, right: 4, top: 2, bottom: 2 })
           .borderRadius(4)
       } else {
         Text(part.text)
           .fontSize(14)
-          .fontColor('#333333')
+          .fontColor($r('app.color.font_primary'))
           .maxLines(20)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
-    }, (part: ContentPart, index: number) => `${index}_${part.type}_${part.text || part.content}`)
+    }, (part: ContentPart, index: number) => index.toString() + "_" + part.type + "_" + (part.text || part.content))
   }
 
   // 解析Markdown

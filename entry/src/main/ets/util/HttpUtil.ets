@@ -92,18 +92,18 @@ export class HttpUtil {
    * 构建带参数的URL
    */
   private static buildUrl(path: string, params?: Map<string, string | number>): string {
-    let url = `${HttpUtil.BASE_URL}${path}`;
+    let url = HttpUtil.BASE_URL + path;
     const queryParams: string[] = [];
 
     // 添加请求参数
     if (params) {
       params.forEach((value: string | number, key: string) => {
-        queryParams.push(`${key}=${encodeURIComponent(String(value))}`);
+        queryParams.push(key + "=" + encodeURIComponent(String(value)));
       });
     }
 
     // 添加apiKey
-    queryParams.push(`apiKey=${HttpUtil.apiKey}`);
+    queryParams.push("apiKey=" + HttpUtil.apiKey);
 
     if (queryParams.length > 0) {
       url += '?' + queryParams.join('&');
@@ -136,7 +136,7 @@ export class HttpUtil {
         const result = JSON.parse(response.result as string) as T;
         return result;
       } else {
-        throw new Error(`HTTP Error: ${response.responseCode}`);
+        throw new Error("HTTP Error: " + response.responseCode.toString());
       }
     } catch (err) {
       httpRequest.destroy();
@@ -163,7 +163,7 @@ export class HttpUtil {
    */
   static async post<T>(path: string, data?: Map<string, string | number>): Promise<T> {
     const httpRequest = http.createHttp();
-    const url = `${HttpUtil.BASE_URL}${path}`;
+      const url = HttpUtil.BASE_URL + path;
 
     // 构建请求体，自动注入apiKey
     const requestBody: Map<string, string | number> = new Map<string, string | number>();
@@ -193,7 +193,7 @@ export class HttpUtil {
         const result = JSON.parse(response.result as string) as T;
         return result;
       } else {
-        throw new Error(`HTTP Error: ${response.responseCode}`);
+        throw new Error("HTTP Error: " + response.responseCode.toString());
       }
     } catch (err) {
       httpRequest.destroy();
@@ -209,7 +209,7 @@ export class HttpUtil {
    */
   static async delete<T>(path: string): Promise<T> {
     const httpRequest = http.createHttp();
-    const url = `${HttpUtil.BASE_URL}${path}?apiKey=${HttpUtil.apiKey}`;
+      const url = HttpUtil.BASE_URL + path + "?apiKey=" + HttpUtil.apiKey;
 
     try {
       const header: HttpHeaders = {
@@ -229,7 +229,7 @@ export class HttpUtil {
         const result = JSON.parse(response.result as string) as T;
         return result;
       } else {
-        throw new Error(`HTTP Error: ${response.responseCode}`);
+        throw new Error("HTTP Error: " + response.responseCode.toString());
       }
     } catch (err) {
       httpRequest.destroy();
@@ -245,7 +245,7 @@ export class HttpUtil {
    */
   static async upload(filePath: string): Promise<ApiResponse> {
     const httpRequest = http.createHttp();
-    const url = `${HttpUtil.BASE_URL}/upload`;
+      const url = HttpUtil.BASE_URL + "/upload";
 
     try {
       const formDataList: http.MultiFormData[] = [
@@ -276,7 +276,7 @@ export class HttpUtil {
       if (response.responseCode === 200) {
         return JSON.parse(response.result as string) as ApiResponse;
       } else {
-        throw new Error(`HTTP Error: ${response.responseCode}`);
+        throw new Error("HTTP Error: " + response.responseCode.toString());
       }
     } catch (err) {
       httpRequest.destroy();

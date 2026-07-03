@@ -1,7 +1,7 @@
 import { webSocket } from '@kit.NetworkKit';
-import { PrivateMessage } from '../model/Notification';
+import { PrivateMessage } from '../model/PrivateChat';
 import { HttpUtil } from '../util/HttpUtil';
-import { WebSocketConfig } from '../config/WebSocketConfig';
+import { WebSocketConfig } from '../constants/WebSocketConfig';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 /**
@@ -39,7 +39,7 @@ export class PrivateChatWebSocket {
   async connect(toUser: string): Promise<void> {
     // 如果已连接同一个用户，不重复连接
     if (this.currentChatUser === toUser && this.ws) {
-      hilog.info(0x0000, 'PrivateChatWS', `Already connected to ${toUser}`);
+      hilog.info(0x0000, 'PrivateChatWS', "Already connected to " + toUser);
       return;
     }
 
@@ -48,12 +48,12 @@ export class PrivateChatWebSocket {
 
     this.isConnecting = true;
     this.currentChatUser = toUser;
-    hilog.info(0x0000, 'PrivateChatWS', `Starting connection to ${toUser}...`);
+    hilog.info(0x0000, 'PrivateChatWS', "Starting connection to " + toUser + "...");
 
     try {
       const apiKey = HttpUtil.getApiKey();
-      const wsUrl = `wss://fishpi.cn/chat-channel?apiKey=${apiKey}&toUser=${toUser}`;
-      hilog.info(0x0000, 'PrivateChatWS', `Connecting to: ${wsUrl.substring(0, 50)}...`);
+      const wsUrl = "wss://fishpi.cn/chat-channel?apiKey=" + apiKey + "&toUser=" + toUser;
+      hilog.info(0x0000, 'PrivateChatWS', "Connecting to: " + wsUrl.substring(0, 50) + "...");
 
       this.ws = webSocket.createWebSocket();
 
@@ -65,14 +65,14 @@ export class PrivateChatWebSocket {
 
       this.ws.on('message', (err, data) => {
         if (err) {
-          hilog.error(0x0000, 'PrivateChatWS', `Message error: ${err}`);
+          hilog.error(0x0000, 'PrivateChatWS', "Message error: " + String(err));
           return;
         }
         this.handleMessage(data as string);
       });
 
       this.ws.on('close', (err, value) => {
-        hilog.info(0x0000, 'PrivateChatWS', `WebSocket closed: code=${value?.code}`);
+        hilog.info(0x0000, 'PrivateChatWS', "WebSocket closed: code=" + String(value?.code));
         this.ws = null;
         this.isConnecting = false;
 
@@ -88,7 +88,7 @@ export class PrivateChatWebSocket {
       });
 
       this.ws.on('error', (err) => {
-        hilog.error(0x0000, 'PrivateChatWS', `WebSocket error: ${err}`);
+        hilog.error(0x0000, 'PrivateChatWS', "WebSocket error: " + String(err));
         this.isConnecting = false;
       });
 
@@ -96,7 +96,7 @@ export class PrivateChatWebSocket {
       await this.ws.connect(wsUrl);
       hilog.info(0x0000, 'PrivateChatWS', 'Connect request sent');
     } catch (err) {
-      hilog.error(0x0000, 'PrivateChatWS', `Connection failed: ${err}`);
+      hilog.error(0x0000, 'PrivateChatWS', "Connection failed: " + String(err));
       this.isConnecting = false;
     }
   }

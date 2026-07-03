@@ -1,0 +1,228 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#000000"
+    },
+    {
+      "name": "brand",
+      "value": "#317AF7"
+    },
+    {
+      "name": "brand_light",
+      "value": "#1A3A5C"
+    },
+    {
+      "name": "brand_heavy",
+      "value": "#6CB3FF"
+    },
+    {
+      "name": "font_primary",
+      "value": "#E5E5E5"
+    },
+    {
+      "name": "font_secondary",
+      "value": "#99E5E5E5"
+    },
+    {
+      "name": "font_tertiary",
+      "value": "#66E5E5E5"
+    },
+    {
+      "name": "font_fourth",
+      "value": "#33E5E5E5"
+    },
+    {
+      "name": "font_emphasize",
+      "value": "#317AF7"
+    },
+    {
+      "name": "font_on_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "icon_primary",
+      "value": "#E5E5E5"
+    },
+    {
+      "name": "icon_secondary",
+      "value": "#99E5E5E5"
+    },
+    {
+      "name": "icon_tertiary",
+      "value": "#66E5E5E5"
+    },
+    {
+      "name": "icon_emphasize",
+      "value": "#317AF7"
+    },
+    {
+      "name": "background_primary",
+      "value": "#1C1C1E"
+    },
+    {
+      "name": "background_secondary",
+      "value": "#191A1C"
+    },
+    {
+      "name": "background_tertiary",
+      "value": "#202224"
+    },
+    {
+      "name": "background_fourth",
+      "value": "#2E3033"
+    },
+    {
+      "name": "comp_background_primary",
+      "value": "#202224"
+    },
+    {
+      "name": "comp_background_gray",
+      "value": "#E5E5EA"
+    },
+    {
+      "name": "comp_background_secondary",
+      "value": "#19FFFFFF"
+    },
+    {
+      "name": "comp_background_tertiary",
+      "value": "#0CFFFFFF"
+    },
+    {
+      "name": "comp_background_emphasize",
+      "value": "#317AF7"
+    },
+    {
+      "name": "comp_emphasize_secondary",
+      "value": "#33317AF7"
+    },
+    {
+      "name": "comp_emphasize_tertiary",
+      "value": "#19317AF7"
+    },
+    {
+      "name": "comp_divider",
+      "value": "#33E5E5E5"
+    },
+    {
+      "name": "comp_common_contrary",
+      "value": "#000000"
+    },
+    {
+      "name": "color_warning",
+      "value": "#D94838"
+    },
+    {
+      "name": "color_alert",
+      "value": "#DB6B42"
+    },
+    {
+      "name": "color_confirm",
+      "value": "#5BA854"
+    },
+    {
+      "name": "bubble_self",
+      "value": "#1A3A5C"
+    },
+    {
+      "name": "bubble_other",
+      "value": "#2C2C2E"
+    },
+    {
+      "name": "red_packet_bg",
+      "value": "#3D1F1F"
+    },
+    {
+      "name": "red_packet_fg",
+      "value": "#FF6B6B"
+    },
+    {
+      "name": "author_badge",
+      "value": "#CC4444"
+    },
+    {
+      "name": "reply_bg",
+      "value": "#2C2C2E"
+    },
+    {
+      "name": "code_text",
+      "value": "#E88CC8"
+    },
+    {
+      "name": "link_text",
+      "value": "#6CB3FF"
+    },
+    {
+      "name": "error_bg",
+      "value": "#26D94838"
+    },
+    {
+      "name": "icon_arrow",
+      "value": "#8A8A8C"
+    },
+    {
+      "name": "tab_bar_mask",
+      "value": "#99000000"
+    },
+    {
+      "name": "dialog_overlay",
+      "value": "#99000000"
+    },
+    {
+      "name": "status_bar_content_light",
+      "value": "#000000"
+    },
+    {
+      "name": "status_bar_content_dark",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "primary_color",
+      "value": "#317AF7"
+    },
+    {
+      "name": "background_color",
+      "value": "#000000"
+    },
+    {
+      "name": "text_primary_old",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_secondary_old",
+      "value": "#EBEBEB"
+    },
+    {
+      "name": "text_hint",
+      "value": "#8A8A8C"
+    },
+    {
+      "name": "divider_color",
+      "value": "#38383A"
+    },
+    {
+      "name": "material_background",
+      "value": "#99202224"
+    },
+    {
+      "name": "light_background",
+      "value": "#19FFFFFF"
+    },
+    {
+      "name": "input_bar_background",
+      "value": "#991C1C1E"
+    },
+    {
+      "name": "card_background",
+      "value": "#33FFFFFF"
+    },
+    {
+      "name": "modal_background",
+      "value": "#E61C1C1E"
+    },
+    {
+      "name": "nav_bar_background",
+      "value": "#991C1C1E"
+    }
+  ]
+}

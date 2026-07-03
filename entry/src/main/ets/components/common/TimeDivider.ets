@@ -10,7 +10,7 @@ export struct TimeDivider {
     Row() {
       Text(this.timeLabel)
         .fontSize(12)
-        .fontColor('#999999')
+        .fontColor($r('app.color.font_tertiary'))
         .textAlign(TextAlign.Center)
     }
     .width('100%')

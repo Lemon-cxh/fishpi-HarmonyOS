@@ -3,7 +3,7 @@
  * 使用自定义 HTML 解析，支持文本和图片混合渲染
  */
 
-import { parseHtmlContent, ContentSegment } from '../util/HtmlParserUtil';
+import { parseHtmlContent, ContentSegment } from '../../util/HtmlParserUtil';
 
 @Component
 export struct CommentContent {
@@ -22,7 +22,7 @@ export struct CommentContent {
         if (segment.type === 'text') {
           Text(segment.content || '')
             .fontSize(14)
-            .fontColor('#333333')
+            .fontColor($r('app.color.font_primary'))
             .lineHeight(20)
             .width('100%')
         } else if (segment.type === 'image') {
@@ -32,7 +32,7 @@ export struct CommentContent {
             .objectFit(ImageFit.Contain)
             .margin({ top: 4, bottom: 4 })
         }
-      }, (segment: ContentSegment, index: number) => `${index}_${segment.type}`)
+      }, (segment: ContentSegment, index: number) => index.toString() + "_" + segment.type)
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)

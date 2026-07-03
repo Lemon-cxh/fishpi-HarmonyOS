@@ -85,16 +85,36 @@ export interface OpenRedPacketResponse {
 }
 
 /**
- * 消息组
+ * 消息组（同一用户连续消息的集合）
+ * 使用@Observed装饰，配合子组件@ObjectLink实现深度观测
  */
-export interface MessageGroup {
-  userId: string;           // 用户ID
-  userName: string;         // 用户名
-  userAvatarURL: string;    // 用户头像URL
-  isSelf: boolean;          // 是否是自己发送的消息
-  messages: ChatMessage[];  // 消息列表
-  showTime: boolean;        // 是否显示时间分隔线
-  timeLabel: string;        // 时间标签文本
+@Observed
+export class MessageGroup {
+  userId: string = '';
+  userName: string = '';
+  userAvatarURL: string = '';
+  isSelf: boolean = false;
+  messages: ChatMessage[] = [];
+  showTime: boolean = false;
+  timeLabel: string = '';
+
+  constructor(
+    userId: string,
+    userName: string,
+    userAvatarURL: string,
+    isSelf: boolean,
+    messages: ChatMessage[],
+    showTime: boolean,
+    timeLabel: string
+  ) {
+    this.userId = userId;
+    this.userName = userName;
+    this.userAvatarURL = userAvatarURL;
+    this.isSelf = isSelf;
+    this.messages = messages;
+    this.showTime = showTime;
+    this.timeLabel = timeLabel;
+  }
 }
 
 /**

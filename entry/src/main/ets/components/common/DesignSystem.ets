@@ -1,17 +1,10 @@
-import { ThemeUtil, LightColorScheme, DarkColorScheme, ColorScheme } from '../util/ThemeUtil';
-import { Spacing, BorderRadius, FontSize, ComponentSize, AnimationDuration, Shadow, Opacity } from '../constants/DesignTokens';
+import { ThemeUtil } from '../../util/ThemeUtil';
+import { Spacing, BorderRadius, FontSize, ComponentSize, AnimationDuration, Shadow, Opacity } from '../../constants/DesignTokens';
 
 /**
  * 鸿蒙设计系统组件库
  * 提供符合 HarmonyOS Design 规范的通用组件
  */
-
-/**
- * 获取当前色彩方案
- */
-function getColors(): ColorScheme {
-  return ThemeUtil.isDarkMode() ? DarkColorScheme : LightColorScheme;
-}
 
 /**
  * 主按钮组件
@@ -30,8 +23,8 @@ export struct PrimaryButton {
       .type(ButtonType.Capsule)
       .width('100%')
       .height(ComponentSize.BUTTON_LG)
-      .backgroundColor(getColors().primary)
-      .fontColor(getColors().textInverse)
+      .backgroundColor($r('app.color.brand'))
+      .fontColor($r('app.color.font_on_primary'))
       .fontSize(FontSize.LG)
       .fontWeight(500)
       .enabled(!this.isDisabled && !this.isLoading)
@@ -71,10 +64,10 @@ export struct SecondaryButton {
       .type(ButtonType.Capsule)
       .width('100%')
       .height(ComponentSize.BUTTON_MD)
-      .backgroundColor('transparent')
+      .backgroundColor(Color.Transparent)
       .borderWidth(1)
-      .borderColor(getColors().primary)
-      .fontColor(getColors().primary)
+      .borderColor($r('app.color.brand'))
+      .fontColor($r('app.color.brand'))
       .fontSize(FontSize.MD)
       .fontWeight(500)
       .enabled(!this.isDisabled)
@@ -107,7 +100,6 @@ export struct SecondaryButton {
 export struct ContentCard {
   @Builder
   defaultBuilder() {
-    // 默认空内容
   }
 
   @State isPressed: boolean = false;
@@ -120,9 +112,8 @@ export struct ContentCard {
     }
     .width('100%')
     .padding(Spacing.LG)
-    .backgroundColor(getColors().surface)
+    .backgroundColor($r('app.color.card_background'))
     .borderRadius(BorderRadius.MD)
-    .shadow(Shadow.SM)
     .scale({
       x: this.isPressed ? 0.99 : 1,
       y: this.isPressed ? 0.99 : 1
@@ -165,26 +156,26 @@ export struct ListItemRow {
 
       Text(this.title)
         .fontSize(FontSize.LG)
-        .fontColor(getColors().textPrimary)
+        .fontColor($r('app.color.font_primary'))
         .layoutWeight(1)
 
       if (this.value) {
         Text(this.value)
           .fontSize(FontSize.MD)
-          .fontColor(getColors().textTertiary)
+          .fontColor($r('app.color.font_tertiary'))
       }
 
       if (this.showArrow) {
         Text('>')
           .fontSize(FontSize.MD)
-          .fontColor(getColors().textTertiary)
+          .fontColor($r('app.color.font_tertiary'))
           .margin({ left: Spacing.SM })
       }
     }
     .width('100%')
     .height(ComponentSize.LIST_ITEM)
     .padding({ left: Spacing.LG, right: Spacing.LG })
-    .backgroundColor(getColors().surface)
+    .backgroundColor($r('app.color.card_background'))
     .opacity(this.isPressed ? Opacity.PRESSED : 1)
     .animation({
       duration: AnimationDuration.FAST,
@@ -215,7 +206,7 @@ export struct UserAvatar {
       .width(this.size)
       .height(this.size)
       .borderRadius(this.size / 2)
-      .backgroundColor(getColors().backgroundSecondary)
+      .backgroundColor($r('app.color.background_secondary'))
   }
 }
 
@@ -225,13 +216,14 @@ export struct UserAvatar {
 @Component
 export struct Tag {
   @Prop label: string = '';
-  @Prop color: string = '#1890FF';
+  @Prop tagFontColor: ResourceStr = $r('app.color.brand');
+  @Prop tagBgColor: ResourceStr = $r('app.color.brand_light');
 
   build() {
     Text(this.label)
       .fontSize(FontSize.SM)
-      .fontColor(this.color)
-      .backgroundColor(this.color + '15')
+      .fontColor(this.tagFontColor)
+      .backgroundColor(this.tagBgColor)
       .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
       .borderRadius(BorderRadius.SM)
   }
@@ -253,13 +245,13 @@ export struct EmptyState {
 
       Text(this.title)
         .fontSize(FontSize.LG)
-        .fontColor(getColors().textSecondary)
+        .fontColor($r('app.color.font_secondary'))
         .margin({ top: Spacing.MD })
 
       if (this.subtitle) {
         Text(this.subtitle)
           .fontSize(FontSize.MD)
-          .fontColor(getColors().textTertiary)
+          .fontColor($r('app.color.font_tertiary'))
           .margin({ top: Spacing.SM })
       }
     }
@@ -281,11 +273,11 @@ export struct LoadingState {
       LoadingProgress()
         .width(40)
         .height(40)
-        .color(getColors().primary)
+        .color($r('app.color.brand'))
 
       Text(this.text)
         .fontSize(FontSize.MD)
-        .fontColor(getColors().textTertiary)
+        .fontColor($r('app.color.font_tertiary'))
         .margin({ top: Spacing.MD })
     }
     .width('100%')
@@ -302,7 +294,7 @@ export struct DividerLine {
   build() {
     Divider()
       .strokeWidth(0.5)
-      .color(getColors().divider)
+      .color($r('app.color.comp_divider'))
       .width('100%')
   }
 }
@@ -321,14 +313,14 @@ export struct SectionTitle {
       Text(this.title)
         .fontSize(FontSize.LG)
         .fontWeight(500)
-        .fontColor(getColors().textPrimary)
+        .fontColor($r('app.color.font_primary'))
 
       Blank()
 
       if (this.action) {
         Text(this.action)
           .fontSize(FontSize.MD)
-          .fontColor(getColors().primary)
+          .fontColor($r('app.color.brand'))
           .onClick(this.onAction)
       }
     }

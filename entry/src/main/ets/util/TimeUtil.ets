@@ -60,7 +60,7 @@ export class TimeUtil {
     // 1小时内
     if (diff < 60 * 60 * 1000) {
       const minutes = Math.floor(diff / (60 * 1000));
-      return `${minutes}分钟前`;
+      return minutes.toString() + "分钟前";
     }
 
     // 今天内
@@ -73,16 +73,16 @@ export class TimeUtil {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
     if (date.toDateString() === yesterday.toDateString()) {
-      return `昨天 ${TimeUtil.formatHourMinute(date)}`;
+      return "昨天 " + TimeUtil.formatHourMinute(date);
     }
 
     // 今年内
     if (date.getFullYear() === today.getFullYear()) {
-      return `${date.getMonth() + 1}月${date.getDate()}日 ${TimeUtil.formatHourMinute(date)}`;
+      return (date.getMonth() + 1).toString() + "月" + date.getDate().toString() + "日 " + TimeUtil.formatHourMinute(date);
     }
 
     // 跨年
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${TimeUtil.formatHourMinute(date)}`;
+    return date.getFullYear().toString() + "/" + (date.getMonth() + 1).toString() + "/" + date.getDate().toString() + " " + TimeUtil.formatHourMinute(date);
   }
 
   /**
@@ -147,7 +147,7 @@ export class TimeUtil {
     // 1小时内
     if (diff < 60 * 60 * 1000) {
       const minutes = Math.floor(diff / (60 * 1000));
-      return `${minutes}分钟前`;
+      return minutes.toString() + "分钟前";
     }
 
     // 今天内
@@ -159,16 +159,16 @@ export class TimeUtil {
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
     if (date.toDateString() === yesterday.toDateString()) {
-      return `昨天 ${TimeUtil.formatHourMinute(date)}`;
+      return "昨天 " + TimeUtil.formatHourMinute(date);
     }
 
     // 今年内
     if (date.getFullYear() === now.getFullYear()) {
-      return `${date.getMonth() + 1}月${date.getDate()}日 ${TimeUtil.formatHourMinute(date)}`;
+      return (date.getMonth() + 1).toString() + "月" + date.getDate().toString() + "日 " + TimeUtil.formatHourMinute(date);
     }
 
     // 跨年
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${TimeUtil.formatHourMinute(date)}`;
+    return date.getFullYear().toString() + "/" + (date.getMonth() + 1).toString() + "/" + date.getDate().toString() + " " + TimeUtil.formatHourMinute(date);
   }
 
   /**
@@ -177,7 +177,7 @@ export class TimeUtil {
   static formatHourMinute(date: Date): string {
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
+    return hours + ":" + minutes;
   }
 
   /**
@@ -194,6 +194,6 @@ export class TimeUtil {
     const day = date.getDate().toString().padStart(2, '0');
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
+    return year.toString() + "-" + month + "-" + day + " " + hours + ":" + minutes;
   }
 }

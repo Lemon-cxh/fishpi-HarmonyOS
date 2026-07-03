@@ -16,27 +16,27 @@ export class MessageGroupUtil {
     
     const hours = date.getHours().toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
-    const timeStr = `${hours}:${minutes}`;
+    const timeStr = hours + ":" + minutes;
     
     // 今天
     if (date.toDateString() === now.toDateString()) {
-      return `今天 ${timeStr}`;
+      return "今天 " + timeStr;
     }
     
     // 昨天
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
     if (date.toDateString() === yesterday.toDateString()) {
-      return `昨天 ${timeStr}`;
+      return "昨天 " + timeStr;
     }
     
     // 今年
     if (date.getFullYear() === now.getFullYear()) {
-      return `${date.getMonth() + 1}月${date.getDate()}日 ${timeStr}`;
+      return (date.getMonth() + 1).toString() + "月" + date.getDate().toString() + "日 " + timeStr;
     }
     
     // 跨年
-    return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${timeStr}`;
+    return date.getFullYear().toString() + "年" + (date.getMonth() + 1).toString() + "月" + date.getDate().toString() + "日 " + timeStr;
   }
 
   /**
@@ -102,16 +102,15 @@ export class MessageGroupUtil {
         }
       }
       
-      // 创建新的消息组
-      const group: MessageGroup = {
-        userId: msg.userName,
-        userName: msg.userName,
-        userAvatarURL: msg.userAvatarURL,
-        isSelf: msg.userName === currentUserName,
-        messages: [msg],
-        showTime: showTime,
-        timeLabel: showTime ? MessageGroupUtil.formatTimeLabel(msg.time) : ''
-      };
+      const group = new MessageGroup(
+        msg.userName,
+        msg.userName,
+        msg.userAvatarURL,
+        msg.userName === currentUserName,
+        [msg],
+        showTime,
+        showTime ? MessageGroupUtil.formatTimeLabel(msg.time) : ''
+      );
       
       groups.push(group);
     }

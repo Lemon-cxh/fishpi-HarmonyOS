@@ -4,6 +4,7 @@
  */
 
 import { LengthMetrics } from '@kit.ArkUI';
+import { decodeHtmlEntities } from './HtmlParserUtil';
 
 /**
  * 自定义Span数据结构
@@ -163,49 +164,7 @@ export class StyledStringUtil {
    * @returns 解码后的文本
    */
   static decodeHtmlEntities(text: string): string {
-    if (!text) {
-      return text;
-    }
-
-    let result = text;
-
-    // 数字实体 &#123;
-    result = result.replace(/&#(\d+);/g, (match: string, code: string) => {
-      const charCode = parseInt(code, 10);
-      if (charCode > 0 && charCode < 65536) {
-        return String.fromCharCode(charCode);
-      }
-      return match;
-    });
-
-    // 十六进制实体 &#x1F600;
-    result = result.replace(/&#x([0-9a-fA-F]+);/g, (match: string, code: string) => {
-      const charCode = parseInt(code, 16);
-      if (charCode > 0 && charCode < 65536) {
-        return String.fromCharCode(charCode);
-      }
-      return match;
-    });
-
-    // 常用命名实体
-    const entities: Record<string, string> = {
-      '&nbsp;': ' ',
-      '&lt;': '<',
-      '&gt;': '>',
-      '&amp;': '&',
-      '&quot;': '"',
-      '&apos;': "'",
-      '&#39;': "'"
-    };
-
-    // 替换命名实体
-    const entityKeys: string[] = ['&nbsp;', '&lt;', '&gt;', '&amp;', '&quot;', '&apos;', '&#39;'];
-    for (let i = 0; i < entityKeys.length; i++) {
-      const entity = entityKeys[i];
-      result = result.split(entity).join(entities[entity]);
-    }
-
-    return result;
+    return decodeHtmlEntities(text);
   }
 
   /**

@@ -1,876 +1,540 @@
-﻿import { HttpUtil, ApiResponse } from '../util/HttpUtil';
-import { StorageUtil } from '../util/StorageUtil';
+﻿import { ArticleDetailViewModel } from '../viewmodel/ArticleDetailViewModel';
+import { Comment, CommentThreadReply } from '../model/Article';
+import { processText } from '../util/EmojiUtil';
 import { TimeUtil } from '../util/TimeUtil';
-import { Article, ArticleDetailResponse, Comment, CommentListResponse, ArticleDetailData, CommentThreadReply, ReplyListResponse } from '../model/Article';
-import { processText, processCommentHtml } from '../util/EmojiUtil';
-import { StyledStringUtil } from '../util/StyledStringUtil';
-import { parseHtmlContent, ContentSegment } from '../util/HtmlParserUtil';
-import { CommentContent } from '../components/CommentContent';
-import hilog from '@ohos.hilog';
+import { CommentContent } from '../components/common/CommentContent';
 import { Markdown, MarkdownController } from '@luvi/lv-markdown-in';
+import { ThemeUtil } from '../util/ThemeUtil';
+import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
 
-/**
- * 评论数据源 - 用于LazyForEach懒加载
- */
-class CommentDataSource implements IDataSource {
-  private comments: Comment[] = [];
-  private listeners: DataChangeListener[] = [];
-
-  totalCount(): number {
-    return this.comments.length;
-  }
-
-  getData(index: number): Comment {
-    return this.comments[index];
-  }
-
-  registerDataChangeListener(listener: DataChangeListener): void {
-    if (this.listeners.indexOf(listener) < 0) {
-      this.listeners.push(listener);
-    }
-  }
-
-  unregisterDataChangeListener(listener: DataChangeListener): void {
-    const pos = this.listeners.indexOf(listener);
-    if (pos >= 0) {
-      this.listeners.splice(pos, 1);
-    }
-  }
-
-  notifyDataReload(): void {
-    this.listeners.forEach(listener => {
-      listener.onDataReloaded();
-    });
-  }
-
-  notifyDataAdd(index: number): void {
-    this.listeners.forEach(listener => {
-      listener.onDataAdded(index);
-    });
-  }
-
-  setData(comments: Comment[]): void {
-    this.comments = comments;
-    this.notifyDataReload();
-  }
-
-  clear(): void {
-    this.comments = [];
-    this.notifyDataReload();
-  }
+class ArticleDetailParams {
+  articleId: string = '';
 }
 
-/**
- * 文章详情页面
- * 展示文章内容、作者信息、评论列表
- */
 @Entry
 @Component
 struct ArticleDetailPage {
-  @State article: Article | null = null;
-  @State commentText: string = '';
-  @State isLoading: boolean = false;
-  @State isSendingComment: boolean = false;
-  @State isLiked: boolean = false;
-  @State articleId: string = '';
-  // 评论相关状态
-  @State commentSort: string = 'hot';  // 排序方式：hot/空
-  @State commentPage: number = 1;      // 当前页码
-  @State commentPageCount: number = 1; // 总页数
-  @State onlyAuthor: boolean = false;  // 只看楼主
-  // 正在加载回复的评论ID（用于显示加载状态）
-  @State loadingRepliesCommentId: string = '';
-  // Markdown 渲染控制器（用于代码块复制等功能）
-  private markdownController: MarkdownController = new MarkdownController();
-  // 是否渲染 Markdown 内容（延迟渲染优化性能）
-  @State shouldRenderContent: boolean = false;
-  // 是否使用 Markdown 格式渲染
-  @State useMarkdown: boolean = false;
-  // 评论数据源 - 用于LazyForEach懒加载
-  private commentDataSource: CommentDataSource = new CommentDataSource();
-  // 评论数量（用于显示）
-  @State commentCount: number = 0;
-  // 评论内容控制器映射（用于StyledString渲染HTML）
-  private commentControllers: Map<string, TextController> = new Map();
-  // 回复内容控制器映射（用于StyledString渲染HTML）
-  private replyControllers: Map<string, TextController> = new Map();
+  @State viewModel: ArticleDetailViewModel = new ArticleDetailViewModel();
+  @State isDarkMode: boolean = ThemeUtil.isDarkMode();
 
-  // 状态栏高度（用于避让）
+  private markdownController: MarkdownController = new MarkdownController();
+  private scroller: Scroller = new Scroller();
+
   @StorageProp('topRectHeight') topRectHeight: number = 0;
 
+  private themeListener = (dark: boolean): void => {
+    this.isDarkMode = dark;
+    this.markdownController.setCodeBlockTheme(dark ? 'dark' : 'light');
+  };
 
-  /**
-   * 从路由参数获取文章ID
-   */
   async aboutToAppear(): Promise<void> {
-    // 注册代码块复制监听（v3.1.0+ 必需）
-    this.markdownController.setCodeCopyListener((text: string) => {
-      hilog.info(0x0000, 'ArticleDetail', `Copy code: ${text.substring(0, 50)}...`);
-      // 复制成功后可以显示 Toast 提示
-    });
+    ThemeUtil.addThemeChangeListener(this.themeListener);
+    this.configureMarkdownStyle();
 
     try {
-      const params = this.getUIContext().getRouter().getParams() as Record<string, string>;
-      this.articleId = params?.articleId || '';
-
-      if (this.articleId) {
-        // 优化：先加载文章，立即显示
-        await this.loadArticle();
-        
-        // 延迟渲染文章内容，优化性能
-        setTimeout(() => {
-          this.shouldRenderContent = true;
-        }, 50);
-        
-        // 优化：延迟加载评论，不阻塞文章显示
-        setTimeout(() => {
-          this.loadComments();
-        }, 300);
+      const routerParams = this.getUIContext().getRouter().getParams();
+      const articleId = routerParams ? (routerParams as ArticleDetailParams).articleId : '';
+      if (articleId) {
+        await this.viewModel.init(articleId);
       }
     } catch (err) {
-      // 获取路由参数失败
     }
   }
-  
-  /**
-   * 页面销毁时清理资源
-   */
+
   aboutToDisappear(): void {
-    // 重置渲染状态，帮助释放资源
-    this.shouldRenderContent = false;
-    
-    // 清理评论数据源，释放内存
-    this.commentDataSource.clear();
-    
-    // 清理TextController映射，释放内存
-    this.commentControllers.clear();
-    this.replyControllers.clear();
-    
-    hilog.info(0x0000, 'ArticleDetail', 'Resources cleaned up');
+    ThemeUtil.removeThemeChangeListener(this.themeListener);
+    this.viewModel.destroy();
   }
 
-  /**
-   * 加载文章详情
-   */
-  private async loadArticle(): Promise<void> {
-    this.isLoading = true;
-
-    try {
-      const response = await HttpUtil.get<ArticleDetailResponse>(`/api/article/${this.articleId}`);
-
-      if (response.code === 0 && response.data) {
-        const data = response.data;
-        
-        // API 返回 { article: {...} } 结构
-        if (data.article) {
-          this.article = data.article;
-        }
-        
-        // 判断是否使用 Markdown 格式渲染
-        // 只有当 articleOriginalContent 存在且不为空时才使用 Markdown，否则使用 HTML（性能更好）
-        this.useMarkdown = !!(this.article?.articleOriginalContent && this.article.articleOriginalContent.trim().length > 0);
-        
-      }
-    } catch (err) {
-      hilog.error(0x0000, 'ArticleDetail', `Error: ${JSON.stringify(err)}`);
-    } finally {
-      this.isLoading = false;
-    }
+  private configureMarkdownStyle(): void {
+    const mc = this.markdownController;
+    mc.setTextColor($r('app.color.font_primary'));
+    mc.setTitleColor($r('app.color.font_primary'));
+    mc.setHyperlinkTextColor($r('app.color.link_text'));
+    mc.setInlineCodeColor($r('app.color.code_text'));
+    mc.setInlineCodeBackgroundColor($r('app.color.background_secondary'));
+    mc.setQuoteTextColor($r('app.color.font_secondary'));
+    mc.setQuoteBorderColor($r('app.color.brand'));
+    mc.setQuoteBackgroundColor($r('app.color.background_secondary'));
+    mc.setCodeBlockTheme(ThemeUtil.isDarkMode() ? 'dark' : 'light');
+    mc.setTableBackgroundColor($r('app.color.background_secondary'));
+    mc.setTableTitleBackgroundColor($r('app.color.background_tertiary'));
+    mc.setTableTitleTextColor($r('app.color.font_primary'));
+    mc.setTableInterleaveTextColor($r('app.color.font_secondary'));
+    mc.setTableNormalTextColor($r('app.color.font_primary'));
+    mc.setTableInterleaveBackgroundColor($r('app.color.background_tertiary'));
+    mc.setLineColor($r('app.color.comp_divider'));
+    mc.setUlPointColor($r('app.color.font_secondary'));
+    mc.setFootnoteTextColor($r('app.color.font_tertiary'));
   }
 
-  /**
-   * 加载评论列表
-   */
-  private async loadComments(): Promise<void> {
-    try {
-      // 构建请求参数
-      const params = new Map<string, string | number>();
-      params.set('articleId', this.articleId);
-      params.set('paginationCurrentPageNum', this.commentPage);
-      
-      // 添加排序参数
-      if (this.commentSort === 'hot') {
-        params.set('sort', 'hot');
-      }
-      
-      // 添加只看楼主参数
-      if (this.onlyAuthor) {
-        params.set('author', '1');
-      }
-      
-      const response = await HttpUtil.post<CommentListResponse>(
-        '/comment/thread/parents',
-        params
-      );
-
-      hilog.info(0x0000, 'ArticleDetail', `Comments response code: ${response.code}`);
-
-      if (response.code === 0) {
-        // 处理新的响应结构
-        if (response.commentThreadParents && Array.isArray(response.commentThreadParents)) {
-          // 优化：限制初始显示的评论数量，避免一次性渲染太多
-          const limitedComments = response.commentThreadParents.slice(0, 20);
-          this.commentDataSource.setData(limitedComments);
-          this.commentCount = response.commentThreadParents.length;
-          
-          // 更新分页信息
-          if (response.pagination) {
-            this.commentPageCount = response.pagination.paginationPageCount;
-          }
-          
-          hilog.info(0x0000, 'ArticleDetail', `Loaded ${limitedComments.length} comments (total: ${this.commentCount})`);
-        } else if (response.data && Array.isArray(response.data)) {
-          // 兼容旧格式
-          const limitedComments = response.data.slice(0, 20);
-          this.commentDataSource.setData(limitedComments);
-          this.commentCount = response.data.length;
-        } else {
-          this.commentDataSource.clear();
-          this.commentCount = 0;
-        }
-      } else {
-        hilog.error(0x0000, 'ArticleDetail', `Comments error: ${response.msg}`);
-        this.commentDataSource.clear();
-        this.commentCount = 0;
-      }
-    } catch (err) {
-      hilog.error(0x0000, 'ArticleDetail', `Load comments error: ${JSON.stringify(err)}`);
-      this.commentDataSource.clear();
-      this.commentCount = 0;
-    }
-  }
-
-  /**
-   * 点赞文章
-   */
-  private async likeArticle(): Promise<void> {
-    if (this.isLiked) return;
-
-    try {
-      const params = new Map<string, string>();
-      params.set('dataId', this.articleId);
-      const response = await HttpUtil.post<ApiResponse>('/vote/up/article', params);
-
-      if (response.code === 0) {
-        this.isLiked = true;
-        if (this.article) {
-          this.article.articleGoodCnt++;
-        }
-      }
-    } catch (err) {
-      // 点赞文章失败
-    }
-  }
-
-  /**
-   * 感谢文章
-   */
-  private async thankArticle(): Promise<void> {
-    try {
-      const response = await HttpUtil.post<ApiResponse>(`/article/thank?articleId=${this.articleId}`);
-
-      if (response.code === 0) {
-        if (this.article) {
-          this.article.articleThankCnt++;
-        }
-      }
-    } catch (err) {
-      // 感谢文章失败
-    }
-  }
-
-  /**
-   * 发表评论
-   */
-  private async postComment(): Promise<void> {
-    const content = this.commentText.trim();
-    if (!content || this.isSendingComment) return;
-
-    this.isSendingComment = true;
-
-    try {
-      const params = new Map<string, string>();
-      params.set('articleId', this.articleId);
-      params.set('commentContent', content);
-      const response = await HttpUtil.post<ApiResponse>('/comment', params);
-
-      if (response.code === 0) {
-        this.commentText = '';
-        // 重新加载评论
-        await this.loadComments();
-      }
-    } catch (err) {
-      // 发表评论失败
-    } finally {
-      this.isSendingComment = false;
-    }
-  }
-
-  /**
-   * 点赞评论
-   */
-  private async likeComment(commentId: string): Promise<void> {
-    try {
-      const params = new Map<string, string>();
-      params.set('dataId', commentId);
-      const response = await HttpUtil.post<ApiResponse>('/vote/up/comment', params);
-
-      if (response.code === 0) {
-        // 优化：由于使用LazyForEach，直接刷新数据源
-        hilog.info(0x0000, 'ArticleDetail', `Comment ${commentId} liked`);
-      }
-    } catch (err) {
-      // 点赞评论失败
-    }
-  }
-
-  /**
-   * 感谢评论
-   */
-  private async thankComment(commentId: string): Promise<void> {
-    try {
-      const response = await HttpUtil.post<ApiResponse>(`/comment/thank?commentId=${commentId}`);
-
-      if (response.code === 0) {
-        // 优化：由于使用LazyForEach，直接刷新数据源
-        hilog.info(0x0000, 'ArticleDetail', `Comment ${commentId} thanked`);
-      }
-    } catch (err) {
-      // 感谢评论失败
-    }
+  private buildStyledHtml(html: string): string {
+    const textColor = this.isDarkMode ? '#E5E5E5' : '#333333';
+    const bgColor = this.isDarkMode ? '#1C1C1E' : '#FFFFFF';
+    const linkColor = this.isDarkMode ? '#6CB3FF' : '#1890FF';
+    let styled = html;
+    styled = styled.replace(/<img/gi, '<img style="max-width: 200px; max-height: 150px; object-fit: contain;"');
+    styled = styled.replace(/<p>/gi, '<p style="margin: 0 0 4px 0; padding: 0;">');
+    styled = styled.replace(/<div>/gi, '<div style="margin: 0; padding: 0;">');
+    styled = styled.replace(/<a /gi, '<a style="color: ' + linkColor + ';" ');
+    return '<div style="font-size: 14px; line-height: 1.4; color: ' + textColor + '; background-color: ' + bgColor + ';">' + styled + '</div>';
   }
 
   build() {
-    Column() {
-      if (this.isLoading) {
-        Column() {
-          LoadingProgress()
-            .width(40)
-            .height(40)
-          Text('加载中...')
-            .fontSize(14)
-            .fontColor('#999999')
-            .margin({ top: 12 })
-        }
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-      } else if (this.article) {
-        // 文章内容
-        List() {
-          // 文章信息
-          ListItem() {
-            Column() {
-              // 标题
-              Text(processText(this.article!.articleTitle))
-                .fontSize(22)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#333333')
-
-              // 作者信息
-              Row() {
-                Image(this.article!.articleAuthorThumbnailURL48 || this.article!.articleAuthorAvatarURL || '')
-                  .width(36)
-                  .height(36)
-                  .borderRadius(18)
-                  .backgroundColor('#E8E8E8')
-
-                Column() {
-                  Text(this.article!.articleAuthorName)
-                    .fontSize(14)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor('#333333')
-
-                  Text(TimeUtil.formatTime(this.article!.articleCreateTime))
-                    .fontSize(12)
-                    .fontColor('#999999')
-                }
-                .alignItems(HorizontalAlign.Start)
-                .margin({ left: 12 })
-
-                Blank()
-
-                Button('关注')
-                  .type(ButtonType.Capsule)
-                  .height(30)
-                  .width(60)
-                  .fontSize(12)
-                  .backgroundColor('#1890FF')
-                  .fontColor('#FFFFFF')
-              }
-              .width('100%')
-              .margin({ top: 20 })
-
-              // 统计信息
-              Row() {
-                Text(`${this.article!.articleViewCount} 浏览`)
-                  .fontSize(12)
-                  .fontColor('#999999')
-                  .margin({ right: 16 })
-
-                Text(`${this.article!.articleCommentCount} 评论`)
-                  .fontSize(12)
-                  .fontColor('#999999')
-                  .margin({ right: 16 })
-
-                Text(`${this.article!.articleGoodCnt} 点赞`)
-                  .fontSize(12)
-                  .fontColor('#999999')
-              }
-              .width('100%')
-              .margin({ top: 16 })
-
-              // 标签
-              if (this.article!.articleTags && this.article!.articleTags.length > 0) {
-                Row() {
-                  ForEach(this.article!.articleTags.split(','), (tag: string) => {
-                    if (tag && tag.trim()) {
-                      Text(tag.trim())
-                        .fontSize(12)
-                        .fontColor('#1890FF')
-                        .backgroundColor('#E6F7FF')
-                        .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                        .borderRadius(4)
-                        .margin({ right: 8 })
-                    }
-                  }, (tag: string, index: number) => `${index}-${tag}`)
-                }
-                .justifyContent(FlexAlign.Start)
-                .width('100%')
-                .margin({ top: 12 })
-              }
-            }
-            .width('100%')
-            .padding(16)
+    HdsNavigation() {
+      Column() {
+        if (this.viewModel.isLoading) {
+          Column() {
+            LoadingProgress()
+              .width(40)
+              .height(40)
+            Text('加载中...')
+              .fontSize(FontSize.MD)
+              .fontColor($r('app.color.font_tertiary'))
+              .margin({ top: Spacing.MD })
           }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+        } else if (this.viewModel.article) {
+          List({ scroller: this.scroller }) {
+            ListItem() {
+              Column() {
+                Text(processText(this.viewModel.article!.articleTitle))
+                  .fontSize(FontSize.XXL)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor($r('app.color.font_primary'))
 
-          // 文章内容
-          ListItem() {
-            Column() {
-              if (!this.shouldRenderContent) {
-                // 内容加载中状态
-                Column() {
-                  LoadingProgress()
-                    .width(30)
-                    .height(30)
-                  Text('内容加载中...')
-                    .fontSize(12)
-                    .fontColor('#999999')
-                    .margin({ top: 8 })
+                Row() {
+                  Image(this.viewModel.article!.articleAuthorThumbnailURL48 || this.viewModel.article!.articleAuthorAvatarURL || '')
+                    .width(ComponentSize.AVATAR_SM + 4)
+                    .height(ComponentSize.AVATAR_SM + 4)
+                    .borderRadius(BorderRadius.FULL)
+                    .backgroundColor($r('app.color.background_tertiary'))
+
+                  Column() {
+                    Text(this.viewModel.article!.articleAuthorName)
+                      .fontSize(FontSize.MD)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor($r('app.color.font_primary'))
+
+                    Text(TimeUtil.formatTime(this.viewModel.article!.articleCreateTime))
+                      .fontSize(FontSize.SM)
+                      .fontColor($r('app.color.font_tertiary'))
+                  }
+                  .alignItems(HorizontalAlign.Start)
+                  .margin({ left: Spacing.MD })
+
+                  Blank()
+
+                  Button('关注')
+                    .type(ButtonType.Capsule)
+                    .height(ComponentSize.BUTTON_SM)
+                    .width(60)
+                    .fontSize(FontSize.SM)
+                    .backgroundColor($r('app.color.brand'))
+                    .fontColor($r('app.color.font_on_primary'))
+                    .borderRadius(BorderRadius.CAPSULE)
                 }
                 .width('100%')
-                .height(200)
-                .justifyContent(FlexAlign.Center)
-              } else if (this.useMarkdown) {
-                // 使用 @luvi/lv-markdown-in 渲染 Markdown 内容
-                Markdown({ 
-                  controller: this.markdownController,
-                  text: processText(this.article!.articleOriginalContent || '')
-                })
-              } else {
-                // 使用 RichText 渲染 HTML 内容（性能更好）
-                RichText(processText(this.article!.articleContent || '暂无内容'))
+                .margin({ top: Spacing.XL })
+
+                Row() {
+                  Text(this.viewModel.article!.articleViewCount + ' 浏览')
+                    .fontSize(FontSize.SM)
+                    .fontColor($r('app.color.font_tertiary'))
+                    .margin({ right: Spacing.LG })
+
+                  Text(this.viewModel.article!.articleCommentCount + ' 评论')
+                    .fontSize(FontSize.SM)
+                    .fontColor($r('app.color.font_tertiary'))
+                    .margin({ right: Spacing.LG })
+
+                  Text(this.viewModel.article!.articleGoodCnt + ' 点赞')
+                    .fontSize(FontSize.SM)
+                    .fontColor($r('app.color.font_tertiary'))
+                }
+                .width('100%')
+                .margin({ top: Spacing.LG })
+
+                if (this.viewModel.article!.articleTags && this.viewModel.article!.articleTags.length > 0) {
+                  Row() {
+                    ForEach(this.viewModel.article!.articleTags.split(','), (tag: string) => {
+                      if (tag && tag.trim()) {
+                        Text(tag.trim())
+                          .fontSize(FontSize.SM)
+                          .fontColor($r('app.color.brand'))
+                          .backgroundColor($r('app.color.brand_light'))
+                          .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
+                          .borderRadius(BorderRadius.SM)
+                          .margin({ right: Spacing.SM })
+                      }
+                    }, (tag: string, index: number) => String(index) + '-' + tag)
+                  }
+                  .justifyContent(FlexAlign.Start)
                   .width('100%')
+                  .margin({ top: Spacing.MD })
+                }
               }
+              .width('100%')
+              .padding(Spacing.LG)
+              .borderRadius(BorderRadius.LG)
             }
-            .width('100%')
-            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-            .backgroundColor('#FFFFFF')
-          }
 
-          // 互动栏
-          ListItem() {
-            Row() {
-              // 点赞
-              Button(`👍 ${this.article!.articleGoodCnt}`)
-                .type(ButtonType.Capsule)
-                .height(36)
-                .fontSize(13)
-                .backgroundColor(this.isLiked ? '#E6F7FF' : '#F5F5F5')
-                .fontColor(this.isLiked ? '#1890FF' : '#666666')
-                .onClick(() => {
-                  this.likeArticle();
-                })
-
-              // 感谢
-              Button(`🙏 ${this.article!.articleThankCnt}`)
-                .type(ButtonType.Capsule)
-                .height(36)
-                .fontSize(13)
-                .backgroundColor('#F5F5F5')
-                .fontColor('#666666')
-                .margin({ left: 12 })
-                .onClick(() => {
-                  this.thankArticle();
-                })
-
-              Blank()
+            ListItem() {
+              Column() {
+                if (!this.viewModel.shouldRenderContent) {
+                  Column() {
+                    LoadingProgress()
+                      .width(30)
+                      .height(30)
+                    Text('内容加载中...')
+                      .fontSize(FontSize.SM)
+                      .fontColor($r('app.color.font_tertiary'))
+                      .margin({ top: Spacing.SM })
+                  }
+                  .width('100%')
+                  .height(200)
+                  .justifyContent(FlexAlign.Center)
+                } else if (this.viewModel.useMarkdown) {
+                  Markdown({
+                    controller: this.markdownController,
+                    text: processText(this.viewModel.article!.articleOriginalContent || '')
+                  })
+                } else {
+                  RichText(this.buildStyledHtml(processText(this.viewModel.article!.articleContent || '暂无内容')))
+                    .width('100%')
+                }
+              }
+              .width('100%')
+              .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
+              .backgroundColor($r('app.color.card_background'))
+              .borderRadius(BorderRadius.LG)
             }
-            .width('100%')
-            .padding(16)
-            .backgroundColor('#FAFAFA')
-          }
 
-          // 评论区标题和筛选
-          ListItem() {
-            Column() {
+            ListItem() {
               Row() {
-                Text(`评论 (${this.commentCount})`)
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
-                
+                Button('👍 ' + this.viewModel.article!.articleGoodCnt)
+                  .type(ButtonType.Capsule)
+                  .height(ComponentSize.BUTTON_SM + 4)
+                  .fontSize(13)
+                  .backgroundColor(this.viewModel.isLiked ? $r('app.color.brand_light') : $r('app.color.background_secondary'))
+                  .fontColor(this.viewModel.isLiked ? $r('app.color.brand') : $r('app.color.font_secondary'))
+                  .borderRadius(BorderRadius.CAPSULE)
+                  .onClick(() => {
+                    this.viewModel.likeArticle();
+                  })
+
+                Button('🙏 ' + this.viewModel.article!.articleThankCnt)
+                  .type(ButtonType.Capsule)
+                  .height(ComponentSize.BUTTON_SM + 4)
+                  .fontSize(13)
+                  .backgroundColor($r('app.color.background_secondary'))
+                  .fontColor($r('app.color.font_secondary'))
+                  .margin({ left: Spacing.MD })
+                  .borderRadius(BorderRadius.CAPSULE)
+                  .onClick(() => {
+                    this.viewModel.thankArticle();
+                  })
+
                 Blank()
-                
-                // 排序按钮
+              }
+              .width('100%')
+              .padding(Spacing.LG)
+              .backgroundColor($r('app.color.background_secondary'))
+              .borderRadius(BorderRadius.LG)
+            }
+
+            ListItem() {
+              Column() {
                 Row() {
-                  Text(this.commentSort === 'hot' ? '🔥 热门' : '🕐 最新')
-                    .fontSize(12)
-                    .fontColor('#1890FF')
-                    .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                    .backgroundColor('#E6F7FF')
-                    .borderRadius(4)
-                    .onClick(async () => {
-                      this.commentSort = this.commentSort === 'hot' ? '' : 'hot';
-                      this.commentPage = 1;
-                      await this.loadComments();
-                    })
-                  
-                  // 只看楼主
-                  if (this.article && this.article.articleAuthorId) {
-                    Text(this.onlyAuthor ? '👤 只看楼主' : '👥 全部')
-                      .fontSize(12)
-                      .fontColor(this.onlyAuthor ? '#1890FF' : '#666666')
-                      .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                      .backgroundColor(this.onlyAuthor ? '#E6F7FF' : '#F5F5F5')
-                      .borderRadius(4)
-                      .margin({ left: 8 })
+                  Text('评论 (' + this.viewModel.commentCount + ')')
+                    .fontSize(FontSize.LG)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.font_primary'))
+
+                  Blank()
+
+                  Row() {
+                    Text(this.viewModel.commentSort === 'hot' ? '🔥 热门' : '🕐 最新')
+                      .fontSize(FontSize.SM)
+                      .fontColor($r('app.color.brand'))
+                      .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
+                      .backgroundColor($r('app.color.brand_light'))
+                      .borderRadius(BorderRadius.SM)
                       .onClick(async () => {
-                        this.onlyAuthor = !this.onlyAuthor;
-                        this.commentPage = 1;
-                        await this.loadComments();
+                        await this.viewModel.toggleSort();
                       })
+
+                    if (this.viewModel.article && this.viewModel.article.articleAuthorId) {
+                      Text(this.viewModel.onlyAuthor ? '👤 只看楼主' : '👥 全部')
+                        .fontSize(FontSize.SM)
+                        .fontColor(this.viewModel.onlyAuthor ? $r('app.color.brand') : $r('app.color.font_secondary'))
+                        .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
+                        .backgroundColor(this.viewModel.onlyAuthor ? $r('app.color.brand_light') : $r('app.color.background_secondary'))
+                        .borderRadius(BorderRadius.SM)
+                        .margin({ left: Spacing.SM })
+                        .onClick(async () => {
+                          await this.viewModel.toggleOnlyAuthor();
+                        })
+                    }
                   }
                 }
+                .width('100%')
               }
               .width('100%')
+              .padding(Spacing.LG)
+              .backgroundColor($r('app.color.card_background'))
+              .borderRadius(BorderRadius.LG)
             }
-            .width('100%')
-            .padding(16)
-            .backgroundColor('#FFFFFF')
+
+            ForEach(this.viewModel.commentDataSource.getAllData(), (comment: Comment) => {
+              ListItem() {
+                this.CommentItem(comment)
+              }
+            }, (comment: Comment) => comment.oId)
+
+            if (!this.viewModel.hasMoreComments && this.viewModel.commentCount > 0) {
+              ListItem() {
+                Text('- 没有更多评论 -')
+                  .fontSize(13)
+                  .fontColor($r('app.color.font_tertiary'))
+                  .width('100%')
+                  .textAlign(TextAlign.Center)
+                  .padding({ top: Spacing.LG, bottom: Spacing.LG })
+              }
+            }
           }
+          .layoutWeight(1)
+          .width('100%')
+          .clip(false)
+          .scrollBar(BarState.Off)
+          .backgroundColor($r('app.color.background_primary'))
 
-          // 评论列表 - 优化：使用LazyForEach懒加载
-          LazyForEach(this.commentDataSource, (comment: Comment) => {
-            ListItem() {
-              this.CommentItem(comment)
-            }
-          }, (comment: Comment) => comment.oId)
+          Row() {
+            TextInput({ placeholder: '写下你的评论...', text: this.viewModel.commentText })
+              .type(InputType.Normal)
+              .layoutWeight(1)
+              .height(ComponentSize.INPUT_MD)
+              .backgroundColor($r('app.color.card_background'))
+              .borderRadius(BorderRadius.CAPSULE)
+              .padding({ left: Spacing.LG, right: Spacing.LG })
+              .onChange((value: string) => {
+                this.viewModel.commentText = value;
+              })
+
+            Button('发送')
+              .type(ButtonType.Capsule)
+              .height(ComponentSize.INPUT_MD)
+              .width(70)
+              .backgroundColor($r('app.color.brand'))
+              .fontColor($r('app.color.font_on_primary'))
+              .fontSize(FontSize.MD)
+              .margin({ left: Spacing.MD })
+              .borderRadius(BorderRadius.CAPSULE)
+              .enabled(!this.viewModel.isSendingComment && this.viewModel.commentText.trim().length > 0)
+              .onClick(() => {
+                this.viewModel.postComment();
+              })
+          }
+          .width('100%')
+          .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
+          .backgroundColor($r('app.color.input_bar_background'))
         }
-        .layoutWeight(1)
-        .width('100%')
-        .backgroundColor('#FFFFFF')
-
-        // 评论输入框
-        Row() {
-          TextInput({ placeholder: '写下你的评论...', text: this.commentText })
-            .type(InputType.Normal)
-            .layoutWeight(1)
-            .height(40)
-            .backgroundColor('#F5F5F5')
-            .borderRadius(20)
-            .padding({ left: 16, right: 16 })
-            .onChange((value: string) => {
-              this.commentText = value;
-            })
-
-          Button('发送')
-            .type(ButtonType.Capsule)
-            .height(40)
-            .width(70)
-            .backgroundColor('#1890FF')
-            .fontColor('#FFFFFF')
-            .fontSize(14)
-            .margin({ left: 12 })
-            .enabled(!this.isSendingComment && this.commentText.trim().length > 0)
-            .onClick(() => {
-              this.postComment();
-            })
-        }
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-        .backgroundColor('#FFFFFF')
-        .border({ width: { top: 0.5 }, color: '#E8E8E8' })
       }
+      .width('100%')
+      .height('100%')
     }
+    .titleBar({
+      enableComponentSafeArea: true,
+      style: {
+        scrollEffectOpts: {
+          enableScrollEffect: true,
+          scrollEffectType: ScrollEffectType.GRADIENT_BLUR
+        },
+        systemMaterialEffect: {
+          materialType: hdsMaterial.MaterialType.ADAPTIVE,
+          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+        }
+      },
+      content: {
+        title: {
+          mainTitle: this.viewModel.article ? processText(this.viewModel.article!.articleTitle) : '文章详情'
+        }
+      }
+    })
+    .bindToScrollable([this.scroller])
     .width('100%')
     .height('100%')
-    .padding({ top: this.getUIContext().px2vp(this.topRectHeight) })
   }
 
-  /**
-   * 评论项组件
-   */
   @Builder
   CommentItem(comment: Comment) {
     Column() {
-      // 评论头部
       Row() {
         Image(comment.commentAuthorThumbnailURL || comment.commentAuthorAvatarURL || '')
-          .width(36)
-          .height(36)
-          .borderRadius(18)
-          .backgroundColor('#E8E8E8')
+          .width(ComponentSize.AVATAR_SM + 4)
+          .height(ComponentSize.AVATAR_SM + 4)
+          .borderRadius(BorderRadius.FULL)
+          .backgroundColor($r('app.color.background_tertiary'))
 
         Column() {
           Row() {
             Text(comment.commentAuthorNickName || comment.commentAuthorName)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#333333')
-            
-            // 楼主标识
+              .fontColor($r('app.color.font_primary'))
+
             if (comment.commentIsArticleAuthor) {
               Text('楼主')
-                .fontSize(10)
-                .fontColor('#FFFFFF')
-                .backgroundColor('#FF6B6B')
-                .padding({ left: 4, right: 4, top: 1, bottom: 1 })
-                .borderRadius(2)
-                .margin({ left: 6 })
+                .fontSize(FontSize.XS)
+                .fontColor($r('app.color.font_on_primary'))
+                .backgroundColor($r('app.color.author_badge'))
+                .padding({ left: Spacing.XS, right: Spacing.XS, top: 1, bottom: 1 })
+                .borderRadius(BorderRadius.SM)
+                .margin({ left: Spacing.SM })
             }
           }
 
           Text(comment.timeAgo || TimeUtil.formatTime(comment.commentCreateTime || ''))
-            .fontSize(12)
-            .fontColor('#999999')
+            .fontSize(FontSize.SM)
+            .fontColor($r('app.color.font_tertiary'))
         }
         .alignItems(HorizontalAlign.Start)
-        .margin({ left: 10 })
-        
+        .margin({ left: Spacing.SM + 2 })
+
         Blank()
-        
-        // 感谢数
+
         if (comment.commentThankCnt > 0) {
-          Text(`🙏 ${comment.commentThankCnt}`)
-            .fontSize(12)
-            .fontColor('#999999')
+          Text('🙏 ' + comment.commentThankCnt)
+            .fontSize(FontSize.SM)
+            .fontColor($r('app.color.font_tertiary'))
         }
       }
       .width('100%')
 
-      // 评论内容 - 使用自定义HTML解析渲染
       CommentContent({ htmlContent: comment.commentContent })
         .width('100%')
-        .margin({ top: 10 })
+        .margin({ top: Spacing.SM + 2 })
 
-      // 评论操作
       Row() {
         Blank()
 
-        // 点赞
         Row() {
           Text('👍')
-            .fontSize(14)
+            .fontSize(FontSize.MD)
           if (comment.commentGoodCnt && comment.commentGoodCnt > 0) {
             Text(comment.commentGoodCnt.toString())
-              .fontSize(12)
-              .fontColor('#999999')
-              .margin({ left: 4 })
+              .fontSize(FontSize.SM)
+              .fontColor($r('app.color.font_tertiary'))
+              .margin({ left: Spacing.XS })
           }
         }
         .onClick(() => {
-          this.likeComment(comment.oId);
+          this.viewModel.likeComment(comment.oId);
         })
 
-        // 感谢
         Row() {
           Text('🙏')
-            .fontSize(14)
+            .fontSize(FontSize.MD)
           if (comment.commentThankCnt > 0) {
             Text(comment.commentThankCnt.toString())
-              .fontSize(12)
-              .fontColor('#999999')
-              .margin({ left: 4 })
+              .fontSize(FontSize.SM)
+              .fontColor($r('app.color.font_tertiary'))
+              .margin({ left: Spacing.XS })
           }
         }
-        .margin({ left: 20 })
+        .margin({ left: Spacing.XL })
         .onClick(() => {
-          this.thankComment(comment.oId);
+          this.viewModel.thankComment(comment.oId);
         })
 
-        // 回复数
         if (comment.commentThreadReplyCount && comment.commentThreadReplyCount > 0) {
-          Text(`💬 ${comment.commentThreadReplyCount}`)
-            .fontSize(12)
-            .fontColor('#999999')
-            .margin({ left: 20 })
+          Text('💬 ' + comment.commentThreadReplyCount)
+            .fontSize(FontSize.SM)
+            .fontColor($r('app.color.font_tertiary'))
+            .margin({ left: Spacing.XL })
         }
 
-        // 回复按钮
         Text('回复')
-          .fontSize(12)
-          .fontColor('#1890FF')
-          .margin({ left: 20 })
+          .fontSize(FontSize.SM)
+          .fontColor($r('app.color.brand'))
+          .margin({ left: Spacing.XL })
       }
       .width('100%')
-      .margin({ top: 10 })
+      .margin({ top: Spacing.SM + 2 })
 
-      // 回复预览列表
       if (comment.commentThreadReplies && comment.commentThreadReplies.length > 0) {
         Column() {
           ForEach(comment.commentThreadReplies, (reply: CommentThreadReply) => {
             this.ReplyItem(reply, comment.commentAuthorName)
           }, (reply: CommentThreadReply) => reply.oId)
-          
-          // 查看更多回复
+
           if (comment.commentThreadHasMore) {
-            Text(`查看更多 ${comment.commentThreadReplyCount! - comment.commentThreadReplies!.length} 条回复`)
-              .fontSize(12)
-              .fontColor('#1890FF')
+            Text('查看更多 ' + (comment.commentThreadReplyCount! - comment.commentThreadReplies!.length) + ' 条回复')
+              .fontSize(FontSize.SM)
+              .fontColor($r('app.color.brand'))
               .width('100%')
-              .padding({ top: 8, bottom: 8 })
+              .padding({ top: Spacing.SM, bottom: Spacing.SM })
               .onClick(() => {
-                // TODO: 跳转到回复详情页
               })
           }
         }
         .width('100%')
-        .margin({ top: 12 })
-        .padding({ left: 0, top: 8, bottom: 8 })
-        .backgroundColor('#F8F8F8')
-        .borderRadius(8)
+        .margin({ top: Spacing.MD })
+        .padding({ left: 0, top: Spacing.SM, bottom: Spacing.SM })
+        .backgroundColor($r('app.color.reply_bg'))
+        .borderRadius(BorderRadius.MD)
       }
     }
     .width('100%')
-    .padding(16)
-    .backgroundColor('#FFFFFF')
+    .padding(Spacing.LG)
+    .backgroundColor($r('app.color.card_background'))
+    .borderRadius(BorderRadius.LG)
     .margin({ bottom: 1 })
   }
 
-  /**
-   * 获取或创建评论的TextController
-   */
-  private getCommentController(commentId: string): TextController {
-    let controller = this.commentControllers.get(commentId);
-    if (!controller) {
-      controller = new TextController();
-      this.commentControllers.set(commentId, controller);
-    }
-    return controller;
-  }
-
-  /**
-   * 使用StyledString.fromHtml渲染评论内容（支持图片）
-   */
-  private async renderCommentContent(comment: Comment): Promise<void> {
-    try {
-      const htmlContent = processCommentHtml(comment.commentContent);
-      const styledString = await StyledString.fromHtml(htmlContent);
-      const controller = this.commentControllers.get(comment.oId);
-      if (controller) {
-        controller.setStyledString(styledString);
-      }
-    } catch (err) {
-      hilog.error(0x0000, 'ArticleDetail', `Render comment error: ${JSON.stringify(err)}`);
-    }
-  }
-
-  /**
-   * 获取或创建回复的TextController
-   */
-  private getReplyController(replyId: string): TextController {
-    let controller = this.replyControllers.get(replyId);
-    if (!controller) {
-      controller = new TextController();
-      this.replyControllers.set(replyId, controller);
-    }
-    return controller;
-  }
-
-  /**
-   * 使用StyledString.fromHtml渲染回复内容（支持图片）
-   */
-  private async renderReplyContent(reply: CommentThreadReply): Promise<void> {
-    try {
-      const htmlContent = processCommentHtml(reply.commentContent);
-      const styledString = await StyledString.fromHtml(htmlContent);
-      const controller = this.replyControllers.get(reply.oId);
-      if (controller) {
-        controller.setStyledString(styledString);
-      }
-    } catch (err) {
-      hilog.error(0x0000, 'ArticleDetail', `Render reply error: ${JSON.stringify(err)}`);
-    }
-  }
-
-  /**
-   * 加载更多回复
-   */
-  private async loadMoreReplies(commentId: string): Promise<void> {
-    if (this.loadingRepliesCommentId === commentId) return; // 防止重复加载
-
-    this.loadingRepliesCommentId = commentId;
-
-    try {
-      // 优化：简化加载逻辑，避免复杂的状态更新
-      hilog.info(0x0000, 'ArticleDetail', `Loading more replies for comment ${commentId}`);
-      
-      // TODO: 实现回复加载逻辑，可以考虑跳转到回复详情页
-    } catch (err) {
-      hilog.error(0x0000, 'ArticleDetail', `Load more replies error: ${JSON.stringify(err)}`);
-    } finally {
-      this.loadingRepliesCommentId = '';
-    }
-  }
-
-  /**
-   * 回复项组件
-   */
   @Builder
   ReplyItem(reply: CommentThreadReply, rootAuthorName: string) {
     Row() {
-      // 回复者头像
       Image(reply.commentAuthorThumbnailURL || '')
-        .width(24)
-        .height(24)
-        .borderRadius(12)
-        .backgroundColor('#E8E8E8')
+        .width(ComponentSize.ICON)
+        .height(ComponentSize.ICON)
+        .borderRadius(BorderRadius.FULL)
+        .backgroundColor($r('app.color.background_tertiary'))
 
       Column() {
         Row() {
           Text(reply.commentAuthorNickName || reply.commentAuthorName)
-            .fontSize(12)
-            .fontColor('#333333')
-          
-          // 楼主标识
+            .fontSize(FontSize.SM)
+            .fontColor($r('app.color.font_primary'))
+
           if (reply.commentIsArticleAuthor) {
             Text('楼主')
-              .fontSize(9)
-              .fontColor('#FFFFFF')
-              .backgroundColor('#FF6B6B')
+              .fontSize(FontSize.XS)
+              .fontColor($r('app.color.font_on_primary'))
+              .backgroundColor($r('app.color.author_badge'))
               .padding({ left: 3, right: 3, top: 1, bottom: 1 })
-              .borderRadius(2)
-              .margin({ left: 4 })
+              .borderRadius(BorderRadius.SM)
+              .margin({ left: Spacing.XS })
           }
 
-          // 回复时间
           Text(reply.timeAgo || TimeUtil.formatTime(reply.commentCreateTime || ''))
-            .fontSize(10)
-            .fontColor('#999999')
-            .margin({ left: 8 })
+            .fontSize(FontSize.XS)
+            .fontColor($r('app.color.font_tertiary'))
+            .margin({ left: Spacing.SM })
         }
-        
-        // 回复内容 - 使用自定义HTML解析渲染
+
         CommentContent({ htmlContent: reply.commentContent })
           .width('100%')
-          .margin({ top: 4 })
+          .margin({ top: Spacing.XS })
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      .margin({ left: 8 })
+      .margin({ left: Spacing.SM })
     }
     .width('100%')
-    .padding({ top: 6, bottom: 6 })
+    .padding({ top: Spacing.SM - 2, bottom: Spacing.SM - 2 })
     .alignItems(VerticalAlign.Top)
   }
 }

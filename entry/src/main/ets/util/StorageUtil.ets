@@ -23,7 +23,7 @@ export class StorageUtil {
       StorageUtil.preferencesInstance = await preferences.getPreferences(context, 'fishpi_config');
       hilog.info(0x0000, 'StorageUtil', 'Preferences initialized successfully');
     } catch (err) {
-      hilog.error(0x0000, 'StorageUtil', `Init failed: ${err}`);
+      hilog.error(0x0000, 'StorageUtil', "Init failed: " + String(err));
     }
   }
 
@@ -31,7 +31,7 @@ export class StorageUtil {
    * 存储字符串
    */
   static async set(key: string, value: string): Promise<void> {
-    hilog.info(0x0000, 'StorageUtil', `set(${key}, ${value.substring(0, 10)}...)`);
+    hilog.info(0x0000, 'StorageUtil', "set(" + key + ", " + value.substring(0, 10) + "...)");
     if (!StorageUtil.preferencesInstance) {
       hilog.error(0x0000, 'StorageUtil', 'set: preferencesInstance is null!');
       return;
@@ -39,9 +39,9 @@ export class StorageUtil {
     try {
       await StorageUtil.preferencesInstance.put(key, value);
       await StorageUtil.preferencesInstance.flush();
-      hilog.info(0x0000, 'StorageUtil', `set(${key}) success`);
+      hilog.info(0x0000, 'StorageUtil', "set(" + key + ") success");
     } catch (err) {
-      hilog.error(0x0000, 'StorageUtil', `set failed: ${err}`);
+      hilog.error(0x0000, 'StorageUtil', "set failed: " + String(err));
     }
   }
 
@@ -49,14 +49,14 @@ export class StorageUtil {
    * 获取字符串
    */
   static async get(key: string, defaultValue: string = ''): Promise<string> {
-    hilog.info(0x0000, 'StorageUtil', `get(${key}), instance: ${StorageUtil.preferencesInstance ? 'ok' : 'null'}`);
+    hilog.info(0x0000, 'StorageUtil', "get(" + key + "), instance: " + (StorageUtil.preferencesInstance ? 'ok' : 'null'));
     if (!StorageUtil.preferencesInstance) return defaultValue;
     try {
       const value = await StorageUtil.preferencesInstance.get(key, defaultValue);
-      hilog.info(0x0000, 'StorageUtil', `get(${key}) = ${value ? (value as string).substring(0, 10) + '...' : 'empty'}`);
+      hilog.info(0x0000, 'StorageUtil', "get(" + key + ") = " + (value ? (value as string).substring(0, 10) + '...' : 'empty'));
       return value as string;
     } catch (err) {
-      hilog.error(0x0000, 'StorageUtil', `get failed: ${err}`);
+      hilog.error(0x0000, 'StorageUtil', "get failed: " + String(err));
       return defaultValue;
     }
   }

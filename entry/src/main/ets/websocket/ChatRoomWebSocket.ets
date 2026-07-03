@@ -1,7 +1,7 @@
 import { webSocket } from '@kit.NetworkKit';
 import { WsMessage } from '../model/Message';
 import { HttpUtil } from '../util/HttpUtil';
-import { WebSocketConfig } from '../config/WebSocketConfig';
+import { WebSocketConfig } from '../constants/WebSocketConfig';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 /**
@@ -86,15 +86,15 @@ export class ChatRoomWebSocket {
         const response = await HttpUtil.get<WsNodeResponse>('/chat-room/node/get');
         if (response.code === 0 && response.data) {
           wsUrl = response.data;
-          hilog.info(0x0000, 'ChatRoomWS', `Got WS node: ${wsUrl}`);
+          hilog.info(0x0000, 'ChatRoomWS', "Got WS node: " + wsUrl);
         }
       } catch (err) {
-        hilog.warn(0x0000, 'ChatRoomWS', `Failed to get WS node, using default: ${err}`);
+        hilog.warn(0x0000, 'ChatRoomWS', "Failed to get WS node, using default: " + String(err));
       }
 
       // 创建WebSocket连接
       this.ws = webSocket.createWebSocket();
-      hilog.info(0x0000, 'ChatRoomWS', `Connecting to: ${wsUrl}`);
+      hilog.info(0x0000, 'ChatRoomWS', "Connecting to: " + wsUrl);
 
       // 设置事件监听
       this.ws.on('open', () => {
@@ -106,14 +106,14 @@ export class ChatRoomWebSocket {
 
       this.ws.on('message', (err, data) => {
         if (err) {
-          hilog.error(0x0000, 'ChatRoomWS', `Message error: ${err}`);
+          hilog.error(0x0000, 'ChatRoomWS', "Message error: " + String(err));
           return;
         }
         this.handleMessage(data as string);
       });
 
       this.ws.on('close', (err, value) => {
-        hilog.info(0x0000, 'ChatRoomWS', `WebSocket closed: code=${value?.code}, reason=${value?.reason}`);
+        hilog.info(0x0000, 'ChatRoomWS', "WebSocket closed: code=" + String(value?.code) + ", reason=" + String(value?.reason));
         this.stopHeartBeat();
         this.ws = null;
         this.isConnecting = false;
@@ -126,7 +126,7 @@ export class ChatRoomWebSocket {
       });
 
       this.ws.on('error', (err) => {
-        hilog.error(0x0000, 'ChatRoomWS', `WebSocket error: ${err}`);
+        hilog.error(0x0000, 'ChatRoomWS', "WebSocket error: " + String(err));
         this.isConnecting = false;
       });
 
@@ -134,7 +134,7 @@ export class ChatRoomWebSocket {
       await this.ws.connect(wsUrl);
       hilog.info(0x0000, 'ChatRoomWS', 'Connect request sent');
     } catch (err) {
-      hilog.error(0x0000, 'ChatRoomWS', `Connection failed: ${err}`);
+      hilog.error(0x0000, 'ChatRoomWS', "Connection failed: " + String(err));
       this.isConnecting = false;
       this.scheduleReconnect();
     }
@@ -149,29 +149,29 @@ export class ChatRoomWebSocket {
       return;
     }
 
-    hilog.debug(0x0000, 'ChatRoomWS', `Received: ${data.substring(0, 100)}...`);
+    hilog.debug(0x0000, 'ChatRoomWS', "Received: " + data.substring(0, 100) + "...");
 
     try {
       const msg = JSON.parse(data) as WsMessage;
-      hilog.info(0x0000, 'ChatRoomWS', `Message type: ${msg.type}`);
+      hilog.info(0x0000, 'ChatRoomWS', "Message type: " + msg.type);
 
       switch (msg.type) {
         case 'msg':
         case 'barrage':
         case 'customMessage':
-          hilog.info(0x0000, 'ChatRoomWS', `Calling message callback for ${msg.userName}`);
+          hilog.info(0x0000, 'ChatRoomWS', "Calling message callback for " + msg.userName);
           this.onMessageCallback?.(msg);
           break;
         case 'online':
-          hilog.info(0x0000, 'ChatRoomWS', `Online count: ${msg.onlineChatCnt}`);
+          hilog.info(0x0000, 'ChatRoomWS', "Online count: " + String(msg.onlineChatCnt));
           this.onOnlineCallback?.(msg.onlineChatCnt || 0);
           break;
         case 'revoke':
-          hilog.info(0x0000, 'ChatRoomWS', `Revoke: ${msg.oId}`);
+          hilog.info(0x0000, 'ChatRoomWS', "Revoke: " + msg.oId);
           this.onRevokeCallback?.(msg.oId);
           break;
         case 'discussChanged':
-          hilog.info(0x0000, 'ChatRoomWS', `Discuss changed: ${msg.discuss}`);
+          hilog.info(0x0000, 'ChatRoomWS', "Discuss changed: " + String(msg.discuss));
           this.onDiscussCallback?.(msg.discuss || '');
           break;
         case 'redPacketStatus':
@@ -180,7 +180,7 @@ export class ChatRoomWebSocket {
           break;
       }
     } catch (err) {
-      hilog.error(0x0000, 'ChatRoomWS', `Parse error: ${err}, data: ${data.substring(0, 50)}`);
+      hilog.error(0x0000, 'ChatRoomWS', "Parse error: " + String(err) + ", data: " + data.substring(0, 50));
     }
   }
 
@@ -216,12 +216,12 @@ export class ChatRoomWebSocket {
 
     // 检查是否超过最大重连次数
     if (this.reconnectCount >= WebSocketConfig.MAX_RECONNECT_TIMES) {
-      hilog.warn(0x0000, 'ChatRoomWS', `Max reconnect times (${WebSocketConfig.MAX_RECONNECT_TIMES}) reached, stop reconnecting`);
+      hilog.warn(0x0000, 'ChatRoomWS', "Max reconnect times (" + WebSocketConfig.MAX_RECONNECT_TIMES.toString() + ") reached, stop reconnecting");
       return;
     }
 
     this.reconnectCount++;
-    hilog.info(0x0000, 'ChatRoomWS', `Scheduling reconnect (${this.reconnectCount}/${WebSocketConfig.MAX_RECONNECT_TIMES})...`);
+    hilog.info(0x0000, 'ChatRoomWS', "Scheduling reconnect (" + this.reconnectCount.toString() + "/" + WebSocketConfig.MAX_RECONNECT_TIMES.toString() + ")...");
 
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = -1;

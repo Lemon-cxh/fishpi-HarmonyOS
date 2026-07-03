@@ -3,6 +3,8 @@
  * 将 HTML 内容解析为结构化的内容片段，用于自定义渲染
  */
 
+import { convertEmoji } from './EmojiUtil';
+
 /**
  * 内容片段类型
  */
@@ -29,7 +31,7 @@ export function parseHtmlContent(html: string): ContentSegment[] {
   const imageUrls: string[] = [];
   let processed = html.replace(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi, (match: string, url: string): string => {
     imageUrls.push(url);
-    return `[[IMAGE_${imageUrls.length - 1}]]`;
+    return "[[IMAGE_" + (imageUrls.length - 1).toString() + "]]";
   });
 
   // 移除其他 HTML 标签，保留内容
@@ -123,7 +125,7 @@ const HTML_ENTITY_MAP: Record<string, string> = {
 /**
  * 解码 HTML 实体
  */
-function decodeHtmlEntities(text: string): string {
+export function decodeHtmlEntities(text: string): string {
   if (!text) {
     return text;
   }
@@ -164,252 +166,4 @@ function decodeHtmlEntities(text: string): string {
   return result;
 }
 
-/**
- * 表情符号映射表
- */
-const EMOJI_MAP: Record<string, string> = {
-  // 面部表情
-  'smile': '😊',
-  'smiley': '😃',
-  'grin': '😀',
-  'laugh': '😂',
-  'rofl': '🤣',
-  'wink': '😉',
-  'blush': '😊',
-  'neutral': '😐',
-  'expressionless': '😑',
-  'thinking': '🤔',
-  'confused': '😕',
-  'worried': '😟',
-  'cry': '😢',
-  'sob': '😭',
-  'sunglasses': '😎',
-  'sleeping': '😴',
-  'dizzy': '😵',
-  'astonished': '😲',
-  'open_mouth': '😮',
-  'grimacing': '😬',
-  'relaxed': '☺️',
-  'yum': '😋',
-  'kissing': '😗',
-  'kissing_heart': '😘',
-  'stuck_out_tongue': '😛',
-  'stuck_out_tongue_winking_eye': '😜',
-  'stuck_out_tongue_closed_eyes': '😝',
-  'disappointed': '😞',
-  'angry': '😠',
-  'rage': '😡',
-  'frowning': '😦',
-  'anguished': '😧',
-  'fearful': '😨',
-  'weary': '😩',
-  'sleepy': '😪',
-  'tired_face': '😫',
-  'hushed': '😯',
-  'no_mouth': '😶',
-  'innocent': '😇',
-  'smirk': '😏',
-  'unamused': '😒',
-  'roll_eyes': '🙄',
-  'nerd': '🤓',
-  'monkey_face': '🐵',
-  'see_no_evil': '🙈',
-  'hear_no_evil': '🙉',
-  'speak_no_evil': '🙊',
 
-  // 手势
-  'thumbsup': '👍',
-  'thumbsdown': '👎',
-  'ok_hand': '👌',
-  'v': '✌️',
-  'raised_hands': '🙌',
-  'clap': '👏',
-  'wave': '👋',
-  'fist': '✊',
-  'hand': '✋',
-  'muscle': '💪',
-  'point_up': '☝️',
-  'point_right': '👉',
-  'point_left': '👈',
-  'point_down': '👇',
-  'point_up_2': '👆',
-
-  // 心形
-  'heart': '❤️',
-  'yellow_heart': '💛',
-  'green_heart': '💚',
-  'blue_heart': '💙',
-  'purple_heart': '💜',
-  'broken_heart': '💔',
-  'heart_eyes': '😍',
-  'kissing_smiling_eyes': '😙',
-  'fire': '🔥',
-  'sparkles': '✨',
-  'star': '⭐',
-  'star2': '🌟',
-
-  // 其他常用
-  'sunny': '☀️',
-  'cloud': '☁️',
-  'umbrella': '☔',
-  'snowflake': '❄️',
-  'lightning': '⚡',
-  'cyclone': '🌀',
-  'rainbow': '🌈',
-  'coffee': '☕',
-  'beer': '🍺',
-  'beers': '🍻',
-  'wine_glass': '🍷',
-  'cake': '🍰',
-  'pizza': '🍕',
-  'hamburger': '🍔',
-  'fries': '🍟',
-  'hotdog': '🌭',
-  'icecream': '🍦',
-  'donut': '🍩',
-  'cookie': '🍪',
-  'chocolate_bar': '🍫',
-  'candy': '🍬',
-  'lollipop': '🍭',
-  'apple': '🍎',
-  'banana': '🍌',
-  'watermelon': '🍉',
-  'grapes': '🍇',
-  'strawberry': '🍓',
-  'peach': '🍑',
-  'cherries': '🍒',
-  'pineapple': '🍍',
-
-  // 符号
-  '100': '💯',
-  'ok': '🆗',
-  'new': '🆕',
-  'cool': '🆒',
-  'free': '🆓',
-  'sos': '🆘',
-  'up': '🆙',
-  'vs': '🆚',
-  'id': '🆔',
-  'arrow_up': '⬆️',
-  'arrow_down': '⬇️',
-  'arrow_left': '⬅️',
-  'arrow_right': '➡️',
-  'check_mark': '✅',
-  'cross_mark': '❌',
-  'question': '❓',
-  'exclamation': '❗',
-  'bangbang': '‼️',
-  'interrobang': '⁉️',
-
-  // 动物
-  'dog': '🐕',
-  'cat': '🐱',
-  'mouse': '🐭',
-  'hamster': '🐹',
-  'rabbit': '🐰',
-  'fox': '🦊',
-  'bear': '🐻',
-  'panda': '🐼',
-  'koala': '🐨',
-  'tiger': '🐯',
-  'lion': '🦁',
-  'cow': '🐮',
-  'pig': '🐷',
-  'frog': '🐸',
-  'monkey': '🐒',
-  'chicken': '🐔',
-  'penguin': '🐧',
-  'bird': '🐦',
-  'duck': '🦆',
-  'eagle': '🦅',
-  'owl': '🦉',
-  'bat': '🦇',
-  'wolf': '🐺',
-  'boar': '🐗',
-  'horse': '🐴',
-  'unicorn': '🦄',
-  'bee': '🐝',
-  'bug': '🐛',
-  'butterfly': '🦋',
-  'snail': '🐌',
-  'shell': '🐚',
-  'ladybug': '🐞',
-  'ant': '🐜',
-  'spider': '🕷️',
-  'scorpion': '🦂',
-  'crab': '🦀',
-  'octopus': '🐙',
-  'squid': '🦑',
-  'shrimp': '🦐',
-  'fish': '🐟',
-  'tropical_fish': '🐠',
-  'blowfish': '🐡',
-  'dolphin': '🐬',
-  'whale': '🐳',
-  'whale2': '🐋',
-  'crocodile': '🐊',
-  'leopard': '🐆',
-  'tiger2': '🐅',
-  'water_buffalo': '🐃',
-  'ox': '🐂',
-  'cow2': '🐄',
-  'dromedary_camel': '🐪',
-  'camel': '🐫',
-  'elephant': '🐘',
-  'goat': '🐐',
-  'ram': '🐏',
-  'sheep': '🐑',
-  'racehorse': '🐎',
-  'pig2': '🐖',
-  'rat': '🐀',
-  'mouse2': '🐁',
-  'rooster': '🐓',
-  'turkey': '🦃',
-  'dove': '🕊️',
-  'dog2': '🐕',
-  'poodle': '🐩',
-  'cat2': '🐈',
-  'rabbit2': '🐇',
-  'chipmunk': '🐿️',
-  'feet': '🐾',
-  'dragon': '🐉',
-  'dragon_face': '🐲',
-
-  // 植物
-  'bouquet': '💐',
-  'cherry_blossom': '🌸',
-  'white_flower': '💮',
-  'rosette': '🏵️',
-  'rose': '🌹',
-  'wilted_flower': '🥀',
-  'hibiscus': '🌺',
-  'sunflower': '🌻',
-  'blossom': '🌼',
-  'tulip': '🌷',
-  'seedling': '🌱',
-  'evergreen_tree': '🌲',
-  'deciduous_tree': '🌳',
-  'palm_tree': '🌴',
-  'cactus': '🌵',
-  'ear_of_rice': '🌾',
-  'herb': '🌿',
-  'shamrock': '☘️',
-  'four_leaf_clover': '🍀',
-  'maple_leaf': '🍁',
-  'fallen_leaf': '🍂',
-  'leaves': '🍃'
-};
-
-/**
- * 将文本中的表情标记转换为 Emoji 字符
- */
-function convertEmoji(text: string): string {
-  if (!text) {
-    return text;
-  }
-
-  return text.replace(/:([a-zA-Z0-9_+\-]+):/g, (match: string, name: string) => {
-    const emoji = EMOJI_MAP[name.toLowerCase()];
-    return emoji || match;
-  });
-}

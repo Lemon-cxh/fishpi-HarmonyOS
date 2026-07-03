@@ -1,4 +1,4 @@
-import { Configuration } from '@kit.AbilityKit';
+import { Configuration, ConfigurationConstant, common } from '@kit.AbilityKit';
 import { StorageUtil } from './StorageUtil';
 
 /**
@@ -11,116 +11,28 @@ export enum ThemeMode {
 }
 
 /**
- * 色彩方案接口
- */
-export interface ColorScheme {
-  // 主色调
-  primary: string;
-  primaryLight: string;
-  primaryDark: string;
-
-  // 背景色
-  background: string;
-  backgroundSecondary: string;
-  surface: string;
-  surfaceSecondary: string;
-
-  // 文字色
-  textPrimary: string;
-  textSecondary: string;
-  textTertiary: string;
-  textInverse: string;
-
-  // 功能色
-  success: string;
-  warning: string;
-  error: string;
-  info: string;
-
-  // 分割线
-  divider: string;
-
-  // 遮罩层
-  mask: string;
-
-  // 状态栏
-  statusBarContent: string;
-}
-
-/**
- * 浅色主题色彩方案
- */
-export const LightColorScheme: ColorScheme = {
-  primary: '#1890FF',
-  primaryLight: '#E6F7FF',
-  primaryDark: '#096DD9',
-
-  background: '#F5F5F5',
-  backgroundSecondary: '#EBEBEB',
-  surface: '#FFFFFF',
-  surfaceSecondary: '#FAFAFA',
-
-  textPrimary: '#1A1A1A',
-  textSecondary: '#666666',
-  textTertiary: '#999999',
-  textInverse: '#FFFFFF',
-
-  success: '#52C41A',
-  warning: '#FAAD14',
-  error: '#FF4D4F',
-  info: '#1890FF',
-
-  divider: '#E8E8E8',
-  mask: 'rgba(0, 0, 0, 0.45)',
-
-  statusBarContent: '#000000'
-};
-
-/**
- * 深色主题色彩方案
- */
-export const DarkColorScheme: ColorScheme = {
-  primary: '#3091FF',
-  primaryLight: '#1A3A5C',
-  primaryDark: '#6CB3FF',
-
-  background: '#000000',
-  backgroundSecondary: '#1C1C1E',
-  surface: '#1C1C1E',
-  surfaceSecondary: '#2C2C2E',
-
-  textPrimary: '#FFFFFF',
-  textSecondary: '#EBEBEB',
-  textTertiary: '#8A8A8C',
-  textInverse: '#000000',
-
-  success: '#6CD32E',
-  warning: '#FFB842',
-  error: '#FF6B6B',
-  info: '#3091FF',
-
-  divider: '#38383A',
-  mask: 'rgba(0, 0, 0, 0.65)',
-
-  statusBarContent: '#FFFFFF'
-};
-
-/**
  * 主题管理工具类
  * 处理深色/浅色模式切换，监听系统主题变化
+ * 颜色通过 $r('app.color.*') 资源引用，系统自动根据 dark/ 目录适配
  */
 export class ThemeUtil {
   private static currentMode: ThemeMode = ThemeMode.SYSTEM;
   private static isDark: boolean = false;
   private static listeners: Array<(isDark: boolean) => void> = [];
+  private static context: common.UIAbilityContext | null = null;
 
   /**
    * 初始化主题
    * 从本地存储加载用户设置
    */
-  static async init(): Promise<void> {
+  static async init(context: common.UIAbilityContext): Promise<void> {
+    ThemeUtil.context = context;
     const savedMode = await StorageUtil.get('theme_mode', ThemeMode.SYSTEM);
     ThemeUtil.currentMode = savedMode as ThemeMode;
+
+    const config = context.config;
+    ThemeUtil.isDark = config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+
     ThemeUtil.updateTheme();
   }
 
@@ -160,78 +72,35 @@ export class ThemeUtil {
     switch (ThemeUtil.currentMode) {
       case ThemeMode.LIGHT:
         ThemeUtil.isDark = false;
+        ThemeUtil.applyColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
         break;
       case ThemeMode.DARK:
         ThemeUtil.isDark = true;
+        ThemeUtil.applyColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
         break;
       case ThemeMode.SYSTEM:
-        // 跟随系统，需要从系统配置获取
-        // 这里先使用默认值，实际需要监听系统配置
+        ThemeUtil.applyColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
         break;
     }
     ThemeUtil.notifyListeners();
   }
 
   /**
+   * 强制设置应用色彩模式
+   * 调用此方法后，$r() 资源引用会自动选择 base/ 或 dark/ 目录
+   */
+  private static applyColorMode(colorMode: number): void {
+    if (ThemeUtil.context) {
+      ThemeUtil.context.getApplicationContext().setColorMode(colorMode);
+    }
+  }
+
+  /**
    * 是否为深色模式
+   * 用于非UI场景判断（如ImmersiveUtil状态栏颜色）
    */
   static isDarkMode(): boolean {
     return ThemeUtil.isDark;
-  }
-
-  /**
-   * 获取当前色彩方案
-   */
-  static getColorScheme(): ColorScheme {
-    return ThemeUtil.isDark ? DarkColorScheme : LightColorScheme;
-  }
-
-  /**
-   * 获取指定颜色
-   */
-  static getColor(colorKey: keyof ColorScheme): string {
-    const scheme = ThemeUtil.getColorScheme();
-    // 使用switch避免索引访问
-    switch (colorKey) {
-      case 'primary':
-        return scheme.primary;
-      case 'primaryLight':
-        return scheme.primaryLight;
-      case 'primaryDark':
-        return scheme.primaryDark;
-      case 'background':
-        return scheme.background;
-      case 'backgroundSecondary':
-        return scheme.backgroundSecondary;
-      case 'surface':
-        return scheme.surface;
-      case 'surfaceSecondary':
-        return scheme.surfaceSecondary;
-      case 'textPrimary':
-        return scheme.textPrimary;
-      case 'textSecondary':
-        return scheme.textSecondary;
-      case 'textTertiary':
-        return scheme.textTertiary;
-      case 'textInverse':
-        return scheme.textInverse;
-      case 'success':
-        return scheme.success;
-      case 'warning':
-        return scheme.warning;
-      case 'error':
-        return scheme.error;
-      case 'info':
-        return scheme.info;
-      case 'divider':
-        return scheme.divider;
-      case 'mask':
-        return scheme.mask;
-      case 'statusBarContent':
-        return scheme.statusBarContent;
-      default:
-        return '';
-    }
   }
 
   /**

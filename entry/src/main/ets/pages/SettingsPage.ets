@@ -1,91 +1,22 @@
-import { StorageUtil } from '../util/StorageUtil';
-import { HttpUtil } from '../util/HttpUtil';
-import { ThemeUtil, ThemeMode, LightColorScheme, DarkColorScheme } from '../util/ThemeUtil';
+import { SettingsViewModel } from '../viewmodel/SettingsViewModel';
+import { ThemeUtil, ThemeMode } from '../util/ThemeUtil';
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
+import { RouterConstants } from '../constants/RouterConstants';
+import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 
-/**
- * 设置页面
- * 支持深色模式切换、消息通知设置
- */
 @Entry
 @Component
 struct SettingsPage {
-  @State isDarkMode: boolean = false;
-  @State themeMode: ThemeMode = ThemeMode.SYSTEM;
-  @State isNotificationEnabled: boolean = true;
-  @State userName: string = '';
+  @State viewModel: SettingsViewModel = new SettingsViewModel();
 
-  // 状态栏高度（用于避让）
   @StorageProp('topRectHeight') topRectHeight: number = 0;
 
-  // 色彩方案
-  private get colors() {
-    return this.isDarkMode ? DarkColorScheme : LightColorScheme;
-  }
+  private scroller: Scroller = new Scroller();
 
-  /**
-   * 页面出现时加载设置
-   */
   async aboutToAppear(): Promise<void> {
-    this.userName = await StorageUtil.get(StorageUtil.KEY_USER_NAME);
-    this.isDarkMode = ThemeUtil.isDarkMode();
-    this.themeMode = ThemeUtil.getThemeMode();
-    this.isNotificationEnabled = await StorageUtil.getBool(StorageUtil.KEY_NOTIFICATION_ENABLED, true);
-
-    // 监听主题变化
-    ThemeUtil.addThemeChangeListener((isDark: boolean) => {
-      this.isDarkMode = isDark;
-    });
+    await this.viewModel.init();
   }
 
-  /**
-   * 设置主题模式
-   */
-  private async setThemeMode(mode: ThemeMode): Promise<void> {
-    this.themeMode = mode;
-    await ThemeUtil.setThemeMode(mode);
-    this.isDarkMode = ThemeUtil.isDarkMode();
-  }
-
-  /**
-   * 切换通知
-   */
-  private async toggleNotification(value: boolean): Promise<void> {
-    this.isNotificationEnabled = value;
-    await StorageUtil.setBool(StorageUtil.KEY_NOTIFICATION_ENABLED, value);
-  }
-
-  /**
-   * 清除缓存
-   */
-  private async clearCache(): Promise<void> {
-    // 保留apiKey和用户名
-    const apiKey = await StorageUtil.get(StorageUtil.KEY_API_KEY);
-    const userName = await StorageUtil.get(StorageUtil.KEY_USER_NAME);
-
-    await StorageUtil.clear();
-
-    // 恢复重要数据
-    await StorageUtil.set(StorageUtil.KEY_API_KEY, apiKey);
-    await StorageUtil.set(StorageUtil.KEY_USER_NAME, userName);
-  }
-
-  /**
-   * 退出登录
-   */
-  private async logout(): Promise<void> {
-    await StorageUtil.clear();
-    HttpUtil.setApiKey('');
-    try {
-      this.getUIContext().getRouter().replaceUrl({ url: 'pages/LoginPage' });
-    } catch (err) {
-      // 路由替换失败
-    }
-  }
-
-  /**
-   * 获取主题模式显示文本
-   */
   private getThemeModeText(mode: ThemeMode): string {
     switch (mode) {
       case ThemeMode.LIGHT:
@@ -94,157 +25,146 @@ struct SettingsPage {
         return '深色模式';
       case ThemeMode.SYSTEM:
         return '跟随系统';
+      default:
+        return '跟随系统';
     }
   }
 
   build() {
-    Column() {
-      // 顶部导航栏
-      Row() {
-        Text('返回')
-          .fontSize(FontSize.LG)
-          .fontColor(this.colors.primary)
-          .onClick(() => {
-            try {
-              this.getUIContext().getRouter().back();
-            } catch (err) {
-              // 路由返回失败
-            }
-          })
-
-        Text('设置')
-          .fontSize(FontSize.XL)
-          .fontWeight(700)
-          .fontColor(this.colors.textPrimary)
-          .margin({ left: Spacing.LG })
-
-        Blank()
-      }
-      .width('100%')
-      .height(ComponentSize.LIST_ITEM)
-      .padding({ left: Spacing.LG, right: Spacing.LG })
-      .backgroundColor(this.colors.surface)
-
-      // 设置列表
-      List() {
-        // 账号信息
+    HdsNavigation() {
+      List({ scroller: this.scroller }) {
         ListItem() {
-          this.SettingItem('账号', this.userName)
+          this.SettingItem('账号', this.viewModel.userName)
         }
 
-        // 主题模式选择
         ListItem() {
           this.ThemeModeSelector()
         }
 
-        // 消息通知
         ListItem() {
           Row() {
             Text('消息通知')
               .fontSize(FontSize.LG)
-              .fontColor(this.colors.textPrimary)
+              .fontColor($r('app.color.font_primary'))
 
             Blank()
 
-            Toggle({ type: ToggleType.Switch, isOn: this.isNotificationEnabled })
-              .selectedColor(this.colors.primary)
+            Toggle({ type: ToggleType.Switch, isOn: this.viewModel.isNotificationEnabled })
+              .selectedColor($r('app.color.brand'))
               .onChange((value: boolean) => {
-                this.toggleNotification(value);
+                this.viewModel.toggleNotification(value);
               })
           }
           .width('100%')
           .height(ComponentSize.LIST_ITEM)
           .padding({ left: Spacing.LG, right: Spacing.LG })
-          .backgroundColor(this.colors.surface)
+          .backgroundColor($r('app.color.card_background'))
+          .borderRadius(BorderRadius.MD)
+          .margin({ bottom: 1 })
         }
 
-        // 清除缓存
         ListItem() {
           this.SettingItem('清除缓存', '', () => {
-            this.clearCache();
+            this.viewModel.clearCache();
           })
         }
 
-        // 关于
         ListItem() {
           this.SettingItem('关于摸鱼派', 'v1.0.0')
         }
 
-        // 退出登录
         ListItem() {
           Button('退出登录')
             .type(ButtonType.Capsule)
             .width('90%')
             .height(ComponentSize.BUTTON_LG)
-            .backgroundColor(this.colors.error)
-            .fontColor('#FFFFFF')
+            .backgroundColor($r('app.color.color_warning'))
+            .fontColor($r('app.color.font_on_primary'))
             .fontSize(FontSize.LG)
             .margin({ top: Spacing.XL, left: '5%' })
-            .onClick(() => {
-              this.logout();
+            .onClick(async () => {
+              await this.viewModel.logout();
+              try {
+                this.getUIContext().getRouter().replaceUrl({ url: RouterConstants.LOGIN_PAGE });
+              } catch (err) {
+                // 路由替换失败
+              }
             })
         }
       }
       .layoutWeight(1)
       .width('100%')
-      .backgroundColor(this.colors.backgroundSecondary)
+      .clip(false)
+      .divider({ strokeWidth: 0.5, color: $r('app.color.comp_divider') })
     }
+    .titleBar({
+      enableComponentSafeArea: true,
+      content: {
+        title: {
+          mainTitle: '设置'
+        }
+      },
+      style: {
+        scrollEffectOpts: {
+          enableScrollEffect: true,
+          scrollEffectType: ScrollEffectType.GRADIENT_BLUR
+        },
+        systemMaterialEffect: {
+          materialType: hdsMaterial.MaterialType.ADAPTIVE,
+          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+        }
+      }
+    })
+    .bindToScrollable([this.scroller])
     .width('100%')
     .height('100%')
-    .backgroundColor(this.colors.background)
-    .padding({ top: this.getUIContext().px2vp(this.topRectHeight) })
+    .backgroundColor($r('app.color.background_secondary'))
   }
 
-  /**
-   * 设置项组件
-   */
   @Builder
   SettingItem(title: string, value: string, onClick?: () => void) {
     Row() {
       Text(title)
         .fontSize(FontSize.LG)
-        .fontColor(this.colors.textPrimary)
+        .fontColor($r('app.color.font_primary'))
 
       Blank()
 
       if (value) {
         Text(value)
           .fontSize(FontSize.MD)
-          .fontColor(this.colors.textTertiary)
+          .fontColor($r('app.color.font_tertiary'))
       }
 
       Text('>')
         .fontSize(FontSize.MD)
-        .fontColor(this.colors.textTertiary)
+        .fontColor($r('app.color.font_tertiary'))
         .margin({ left: Spacing.SM })
     }
     .width('100%')
     .height(ComponentSize.LIST_ITEM)
     .padding({ left: Spacing.LG, right: Spacing.LG })
-    .backgroundColor(this.colors.surface)
+    .backgroundColor($r('app.color.card_background'))
+    .borderRadius(BorderRadius.MD)
     .onClick(onClick)
   }
 
-  /**
-   * 主题模式选择器
-   */
   @Builder
   ThemeModeSelector() {
     Column() {
       Row() {
         Text('深色模式')
           .fontSize(FontSize.LG)
-          .fontColor(this.colors.textPrimary)
+          .fontColor($r('app.color.font_primary'))
 
         Blank()
 
-        Text(this.getThemeModeText(this.themeMode))
+        Text(this.getThemeModeText(this.viewModel.themeMode))
           .fontSize(FontSize.MD)
-          .fontColor(this.colors.textTertiary)
+          .fontColor($r('app.color.font_tertiary'))
       }
       .width('100%')
 
-      // 主题模式选项
       Row() {
         this.ThemeModeOption('浅色', ThemeMode.LIGHT)
         this.ThemeModeOption('深色', ThemeMode.DARK)
@@ -256,30 +176,27 @@ struct SettingsPage {
     }
     .width('100%')
     .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.MD, bottom: Spacing.MD })
-    .backgroundColor(this.colors.surface)
+    .backgroundColor($r('app.color.card_background'))
+    .borderRadius(BorderRadius.MD)
   }
 
-  /**
-   * 主题模式选项
-   */
   @Builder
   ThemeModeOption(label: string, mode: ThemeMode) {
     Column() {
-      // 图标
       Text(mode === ThemeMode.LIGHT ? '☀️' : mode === ThemeMode.DARK ? '🌙' : '⚙️')
         .fontSize(24)
 
       Text(label)
         .fontSize(FontSize.SM)
-        .fontColor(this.themeMode === mode ? this.colors.primary : this.colors.textSecondary)
+        .fontColor(this.viewModel.themeMode === mode ? $r('app.color.brand') : $r('app.color.font_secondary'))
         .margin({ top: Spacing.XS })
     }
     .width('30%')
     .padding(Spacing.MD)
     .borderRadius(BorderRadius.MD)
-    .backgroundColor(this.themeMode === mode ? this.colors.primaryLight : 'transparent')
-    .onClick(() => {
-      this.setThemeMode(mode);
+    .backgroundColor(this.viewModel.themeMode === mode ? $r('app.color.brand_light') : $r('app.color.card_background'))
+    .onClick(async () => {
+      await this.viewModel.setThemeMode(mode);
     })
   }
 }

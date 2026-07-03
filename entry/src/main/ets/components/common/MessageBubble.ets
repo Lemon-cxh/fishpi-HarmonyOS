@@ -1,6 +1,6 @@
-import { ChatMessage, BubbleStyle } from '../model/Message';
+import { ChatMessage, BubbleStyle } from '../../model/Message';
 import { MessageContent } from './MessageContent';
-import { MessageGroupUtil } from '../util/MessageGroupUtil';
+import { MessageGroupUtil } from '../../util/MessageGroupUtil';
 
 /**
  * 消息气泡组件
@@ -28,13 +28,13 @@ export struct MessageBubble {
           Column() {
             Text('红包')
               .fontSize(15)
-              .fontColor('#FF4D4F')
-              .fontWeight(FontWeight.Medium)
+.fontColor($r('app.color.red_packet_fg'))
+            .fontWeight(FontWeight.Medium)
 
             if (this.message.content) {
               Text(this.message.content)
                 .fontSize(13)
-                .fontColor('#FF4D4F')
+                .fontColor($r('app.color.red_packet_fg'))
                 .maxLines(2)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .margin({ top: 4 })
@@ -45,8 +45,8 @@ export struct MessageBubble {
         }
         .width('100%')
         .padding(12)
-        .backgroundColor('#FFF1F0')
-        .border({ width: 1, color: '#FF4D4F' })
+        .backgroundColor($r('app.color.red_packet_bg'))
+        .border({ width: 1, color: $r('app.color.red_packet_fg') })
         .borderRadius({
           topLeft: this.bubbleStyle.topLeft,
           topRight: this.bubbleStyle.topRight,
@@ -62,7 +62,7 @@ export struct MessageBubble {
           })
         }
         .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-        .backgroundColor(this.isSelf ? '#E3F2FD' : '#F0F0F0')
+        .backgroundColor(this.isSelf ? $r('app.color.card_background') : $r('app.color.light_background'))
         .borderRadius({
           topLeft: this.bubbleStyle.topLeft,
           topRight: this.bubbleStyle.topRight,
