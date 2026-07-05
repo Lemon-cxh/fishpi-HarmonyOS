@@ -17,6 +17,8 @@ class ArticleDetailParams {
 struct ArticleDetailPage {
   @State viewModel: ArticleDetailViewModel = new ArticleDetailViewModel();
   @State isDarkMode: boolean = ThemeUtil.isDarkMode();
+  @State commentRefreshFlag: number = 0;
+  @State inputText: string = '';
 
   private markdownController: MarkdownController = new MarkdownController();
   private scroller: Scroller = new Scroller();
@@ -107,7 +109,7 @@ struct ArticleDetailPage {
           .height('100%')
           .justifyContent(FlexAlign.Center)
         } else if (this.viewModel.article) {
-          List({ scroller: this.scroller }) {
+          List({ scroller: this.scroller, space: Spacing.SMD }) {
             ListItem() {
               Column() {
                 Text(processText(this.viewModel.article!.articleTitle))
@@ -185,14 +187,11 @@ struct ArticleDetailPage {
                   .width('100%')
                   .margin({ top: Spacing.MD })
                 }
-              }
-              .width('100%')
-              .padding(Spacing.LG)
-              .borderRadius(BorderRadius.LG)
-            }
 
-            ListItem() {
-              Column() {
+                Divider()
+                  .color($r('app.color.comp_divider'))
+                  .margin({ top: Spacing.LG, bottom: Spacing.LG })
+
                 if (!this.viewModel.shouldRenderContent) {
                   Column() {
                     LoadingProgress()
@@ -217,7 +216,8 @@ struct ArticleDetailPage {
                 }
               }
               .width('100%')
-              .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
+              .padding(Spacing.LG)
+              .backgroundColor($r('app.color.comp_background_primary'))
               .borderRadius(BorderRadius.LG)
             }
 
@@ -260,6 +260,7 @@ struct ArticleDetailPage {
               }
               .width('100%')
               .padding(Spacing.LG)
+              .backgroundColor($r('app.color.comp_background_primary'))
               .borderRadius(BorderRadius.LG)
             }
 
@@ -267,7 +268,7 @@ struct ArticleDetailPage {
               ListItem() {
                 this.CommentItem(comment)
               }
-            }, (comment: Comment) => comment.oId)
+            }, (comment: Comment) => comment.oId + '-' + this.commentRefreshFlag)
 
             if (!this.viewModel.hasMoreComments && this.viewModel.commentCount > 0) {
               ListItem() {
@@ -287,11 +288,11 @@ struct ArticleDetailPage {
           .width('100%')
           .layoutWeight(1)
           .scrollBar(BarState.Off)
-          .backgroundColor($r('app.color.background_primary'))
+          .backgroundColor($r('app.color.background_secondary'))
         }
 
         Row() {
-          TextInput({ placeholder: '写下你的评论...', text: this.viewModel.commentText })
+          TextInput({ placeholder: '写下你的评论...', text: $$this.inputText })
             .type(InputType.Normal)
             .layoutWeight(1)
             .height(ComponentSize.INPUT_MD)
@@ -300,6 +301,29 @@ struct ArticleDetailPage {
             .padding({ left: Spacing.LG, right: Spacing.LG })
             .onChange((value: string) => {
               this.viewModel.commentText = value;
+            })
+            .onSubmit(() => {
+              if (this.viewModel.commentText.trim()) {
+                this.viewModel.postComment().then((ok: boolean) => {
+                  if (ok) {
+                    this.inputText = '';
+                  }
+                });
+              }
+            })
+
+          SymbolGlyph($r('sys.symbol.paperplane_right_fill'))
+            .fontSize(ComponentSize.ICON)
+            .fontColor([$r('app.color.brand')])
+            .margin({ left: Spacing.MD })
+            .onClick(() => {
+              if (this.inputText.trim() && !this.viewModel.isSendingComment) {
+                this.viewModel.postComment().then((ok: boolean) => {
+                  if (ok) {
+                    this.inputText = '';
+                  }
+                });
+              }
             })
 
           SymbolGlyph($r('sys.symbol.hand_thumbsup_fill'))
@@ -320,6 +344,7 @@ struct ArticleDetailPage {
         }
         .width('100%')
         .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM + this.getNavBarHeight() })
+        .backgroundColor($r('app.color.comp_background_primary'))
         .backgroundBlurStyle(BlurStyle.COMPONENT_ULTRA_THICK)
       }
       .width('100%')
@@ -384,9 +409,15 @@ struct ArticleDetailPage {
         Blank()
 
         if (comment.commentThankCnt > 0) {
-          Text('🙏 ' + comment.commentThankCnt)
-            .fontSize(FontSize.SM)
-            .fontColor($r('app.color.font_tertiary'))
+          Row() {
+            SymbolGlyph($r('sys.symbol.heart_fill'))
+              .fontSize(ComponentSize.ICON_SM)
+              .fontColor([$r('app.color.font_tertiary')])
+            Text(comment.commentThankCnt.toString())
+              .fontSize(FontSize.SM)
+              .fontColor($r('app.color.font_tertiary'))
+              .margin({ left: Spacing.XXS })
+          }
         }
       }
       .width('100%')
@@ -399,8 +430,9 @@ struct ArticleDetailPage {
         Blank()
 
         Row() {
-          Text('👍')
-            .fontSize(FontSize.MD)
+          SymbolGlyph($r('sys.symbol.hand_thumbsup_fill'))
+            .fontSize(ComponentSize.ICON)
+            .fontColor([$r('app.color.font_secondary')])
           if (comment.commentGoodCnt && comment.commentGoodCnt > 0) {
             Text(comment.commentGoodCnt.toString())
               .fontSize(FontSize.SM)
@@ -408,13 +440,17 @@ struct ArticleDetailPage {
               .margin({ left: Spacing.XS })
           }
         }
-        .onClick(() => {
-          this.viewModel.likeComment(comment.oId);
+        .onClick(async () => {
+          const ok = await this.viewModel.likeComment(comment.oId);
+          if (ok) {
+            this.commentRefreshFlag++;
+          }
         })
 
         Row() {
-          Text('🙏')
-            .fontSize(FontSize.MD)
+          SymbolGlyph($r('sys.symbol.heart_fill'))
+            .fontSize(ComponentSize.ICON)
+            .fontColor([$r('app.color.font_secondary')])
           if (comment.commentThankCnt > 0) {
             Text(comment.commentThankCnt.toString())
               .fontSize(FontSize.SM)
@@ -423,15 +459,24 @@ struct ArticleDetailPage {
           }
         }
         .margin({ left: Spacing.XL })
-        .onClick(() => {
-          this.viewModel.thankComment(comment.oId);
+        .onClick(async () => {
+          const ok = await this.viewModel.thankComment(comment.oId);
+          if (ok) {
+            this.commentRefreshFlag++;
+          }
         })
 
         if (comment.commentThreadReplyCount && comment.commentThreadReplyCount > 0) {
-          Text('💬 ' + comment.commentThreadReplyCount)
-            .fontSize(FontSize.SM)
-            .fontColor($r('app.color.font_tertiary'))
-            .margin({ left: Spacing.XL })
+          Row() {
+            SymbolGlyph($r('sys.symbol.ellipsis_message_1'))
+              .fontSize(ComponentSize.ICON)
+              .fontColor([$r('app.color.font_tertiary')])
+            Text(comment.commentThreadReplyCount.toString())
+              .fontSize(FontSize.SM)
+              .fontColor($r('app.color.font_tertiary'))
+              .margin({ left: Spacing.XS })
+          }
+          .margin({ left: Spacing.XL })
         }
 
         Text('回复')
@@ -460,15 +505,15 @@ struct ArticleDetailPage {
         }
         .width('100%')
         .margin({ top: Spacing.MD })
-        .padding({ left: 0, top: Spacing.SM, bottom: Spacing.SM })
-        .backgroundColor($r('app.color.background_primary'))
+        .padding({ left: Spacing.MD, right: Spacing.MD, top: Spacing.SM, bottom: Spacing.SM })
+        .backgroundColor($r('app.color.reply_bg'))
         .borderRadius(BorderRadius.MD)
       }
     }
     .width('100%')
     .padding(Spacing.LG)
+    .backgroundColor($r('app.color.comp_background_primary'))
     .borderRadius(BorderRadius.LG)
-    .margin({ bottom: 1 })
   }
 
   @Builder

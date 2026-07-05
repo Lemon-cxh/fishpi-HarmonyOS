@@ -154,12 +154,9 @@ export class ArticleDetailViewModel {
 
       if (response.code === 0) {
         this.isLiked = true;
-        if (this.article) {
-          this.article.articleGoodCnt++;
-        }
+        await this.loadArticle();
       }
     } catch (err) {
-      // 点赞文章失败
     }
   }
 
@@ -168,12 +165,9 @@ export class ArticleDetailViewModel {
       const response = await this.articleRepo.thankArticle(this.articleId);
 
       if (response.code === 0) {
-        if (this.article) {
-          this.article.articleThankCnt++;
-        }
+        await this.loadArticle();
       }
     } catch (err) {
-      // 感谢文章失败
     }
   }
 
@@ -199,19 +193,29 @@ export class ArticleDetailViewModel {
     }
   }
 
-  async likeComment(commentId: string): Promise<void> {
+  async likeComment(commentId: string): Promise<boolean> {
     try {
-      await this.articleRepo.likeComment(commentId);
+      const response = await this.articleRepo.likeComment(commentId);
+      if (response.code === 0) {
+        await this.loadComments();
+        return true;
+      }
+      return false;
     } catch (err) {
-      // 点赞评论失败
+      return false;
     }
   }
 
-  async thankComment(commentId: string): Promise<void> {
+  async thankComment(commentId: string): Promise<boolean> {
     try {
-      await this.articleRepo.thankComment(commentId);
+      const response = await this.articleRepo.thankComment(commentId);
+      if (response.code === 0) {
+        await this.loadComments();
+        return true;
+      }
+      return false;
     } catch (err) {
-      // 感谢评论失败
+      return false;
     }
   }
 
