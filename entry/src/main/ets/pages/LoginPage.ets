@@ -4,6 +4,7 @@ import { Spacing, BorderRadius, FontSize, ComponentSize, AnimationDuration } fro
 import { RouterConstants } from '../constants/RouterConstants';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 @Entry
 @Component
@@ -47,22 +48,23 @@ struct LoginPage {
 
   build() {
     HdsNavigation() {
-      Column() {
+      ResponsiveContainer() {
+        Column() {
         Column() {
           Stack() {
             Circle()
-              .width(120)
-              .height(120)
+              .width(ComponentSize.LOGO_CIRCLE)
+              .height(ComponentSize.LOGO_CIRCLE)
               .fill($r('app.color.brand'))
               .opacity(0.1)
 
             Image($r('app.media.icon'))
-              .width(80)
-              .height(80)
+              .width(ComponentSize.LOGO_ICON)
+              .height(ComponentSize.LOGO_ICON)
               .borderRadius(BorderRadius.XL)
           }
-          .width(120)
-          .height(120)
+          .width(ComponentSize.LOGO_CIRCLE)
+          .height(ComponentSize.LOGO_CIRCLE)
 
           Text('摸鱼派')
             .fontSize(FontSize.XXXL)
@@ -75,7 +77,7 @@ struct LoginPage {
             .fontColor($r('app.color.font_tertiary'))
             .margin({ top: Spacing.SM })
         }
-        .margin({ top: 60, bottom: 48 })
+        .margin({ top: Spacing.XXXL, bottom: Spacing.XXXL })
 
         Column() {
           Column() {
@@ -192,6 +194,7 @@ struct LoginPage {
       }
       .width('100%')
       .height('100%')
+      }
     }
     .hideBackButton(true)
     .hideTitleBar(true)

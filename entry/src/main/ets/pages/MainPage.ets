@@ -6,6 +6,8 @@ import { ChatRoomView } from '../components/chat/ChatRoomView';
 import { ArticleListView } from '../components/article/ArticleListView';
 import { RouterConstants } from '../constants/RouterConstants';
 import { HdsTabs, HdsTabsController, hdsMaterial, HdsNavigation, ScrollEffectType } from '@kit.UIDesignKit';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
 
 interface TabItem {
   title: string;
@@ -53,33 +55,41 @@ struct MainPage {
     HdsNavigation() {
       HdsTabs({ controller: this.hdsTabsController }) {
         TabContent() {
-          ChatRoomView({
-            viewModel: this.chatRoomViewModel,
-            bottomPadding: 56 + (this.bottomRectHeight > 0 ? this.getUIContext().px2vp(this.bottomRectHeight) : 0)
-          })
+          ResponsiveContainer() {
+            ChatRoomView({
+              viewModel: this.chatRoomViewModel,
+              bottomPadding: ComponentSize.NAV_BAR + (this.bottomRectHeight > 0 ? this.getUIContext().px2vp(this.bottomRectHeight) : 0)
+            })
+          }
         }
         .tabBar(this.TabBarBuilder(0))
 
         TabContent() {
-          ArticleListView({ viewModel: this.articleListViewModel, showTitle: false })
+          ResponsiveContainer() {
+            ArticleListView({ viewModel: this.articleListViewModel, showTitle: false })
+          }
         }
         .tabBar(this.TabBarBuilder(1))
 
         TabContent() {
-          Column() {
-            this.PrivateChatContent()
+          ResponsiveContainer() {
+            Column() {
+              this.PrivateChatContent()
+            }
+            .width('100%')
+            .height('100%')
           }
-          .width('100%')
-          .height('100%')
         }
         .tabBar(this.TabBarBuilder(2))
 
         TabContent() {
-          Column() {
-            this.ProfileContent()
+          ResponsiveContainer() {
+            Column() {
+              this.ProfileContent()
+            }
+            .width('100%')
+            .height('100%')
           }
-          .width('100%')
-          .height('100%')
         }
         .tabBar(this.TabBarBuilder(3))
       }
@@ -138,14 +148,14 @@ struct MainPage {
   TabBarBuilder(index: number) {
     Column() {
       SymbolGlyph(this.tabItems[index].symbol)
-        .fontSize(24)
+        .fontSize(ComponentSize.ICON)
         .fontColor([this.viewModel.currentIndex === index ? $r('app.color.brand') : $r('app.color.font_secondary')])
         .fontWeight(this.viewModel.currentIndex === index ? FontWeight.Bold : FontWeight.Regular)
         .symbolEffect(new BounceSymbolEffect(), this.viewModel.currentIndex === index ? this.bounceTrigger : 0)
 
       Text(this.tabItems[index].title)
-        .fontSize(12)
-        .margin({ top: 2 })
+        .fontSize(FontSize.SM)
+        .margin({ top: Spacing.XXS })
         .fontColor(this.viewModel.currentIndex === index ? $r('app.color.brand') : $r('app.color.font_primary'))
     }
     .width('100%')
@@ -161,28 +171,28 @@ struct MainPage {
           ListItem() {
             Row() {
               Image(session.receiverAvatar || '')
-                .width(50)
-                .height(50)
-                .borderRadius(25)
+                .width(ComponentSize.AVATAR_MD)
+                .height(ComponentSize.AVATAR_MD)
+                .borderRadius(BorderRadius.FULL)
                 .backgroundColor($r('app.color.background_tertiary'))
-                .margin({ right: 12 })
+                .margin({ right: Spacing.MD })
 
               Column() {
                 Text(session.receiverUserName)
-                  .fontSize(16)
+                  .fontSize(FontSize.LG)
                   .fontColor($r('app.color.font_primary'))
                   .fontWeight(FontWeight.Medium)
 
                 Text(session.preview || '暂无消息')
-                  .fontSize(14)
+                  .fontSize(FontSize.MD)
                   .fontColor($r('app.color.font_tertiary'))
                   .maxLines(1)
-                  .margin({ top: 4 })
+                  .margin({ top: Spacing.XS })
               }
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1)
             }
-            .padding(16)
+            .padding(Spacing.LG)
             .onClick(() => {
               try {
                 this.getUIContext().getRouter().pushUrl({
@@ -213,26 +223,26 @@ struct MainPage {
         ListItem() {
           Row() {
             Image(this.viewModel.userInfo?.userAvatarURL || '')
-              .width(64)
-              .height(64)
-              .borderRadius(32)
+              .width(ComponentSize.AVATAR_LG)
+              .height(ComponentSize.AVATAR_LG)
+              .borderRadius(BorderRadius.CAPSULE)
               .backgroundColor($r('app.color.background_tertiary'))
 
             Column() {
               Text(this.viewModel.userInfo?.userName || '')
-                .fontSize(18)
+                .fontSize(FontSize.XL)
                 .fontColor($r('app.color.font_primary'))
                 .fontWeight(FontWeight.Bold)
 
               Text('积分: ' + String(this.viewModel.userInfo?.point || 0))
-                .fontSize(14)
+                .fontSize(FontSize.MD)
                 .fontColor($r('app.color.brand'))
-                .margin({ top: 4 })
+                .margin({ top: Spacing.XS })
             }
-            .margin({ left: 16 })
+            .margin({ left: Spacing.LG })
             .alignItems(HorizontalAlign.Start)
           }
-          .padding(16)
+          .padding(Spacing.LG)
         }
 
         ListItem() {
@@ -281,20 +291,20 @@ struct MainPage {
     Row() {
       Text(icon)
         .fontSize(20)
-        .margin({ right: 12 })
+        .margin({ right: Spacing.MD })
 
       Text(title)
-        .fontSize(15)
+        .fontSize(FontSize.MLG)
         .fontColor($r('app.color.font_primary'))
 
       Blank()
 
       Text('>')
-        .fontSize(14)
+        .fontSize(FontSize.MD)
         .fontColor($r('app.color.icon_arrow'))
     }
-    .height(56)
-    .padding({ left: 16, right: 16 })
+    .height(ComponentSize.LIST_ITEM)
+    .padding({ left: Spacing.LG, right: Spacing.LG })
     .border({ width: { bottom: 0.5 }, color: $r('app.color.comp_divider') })
     .onClick(onClick)
   }

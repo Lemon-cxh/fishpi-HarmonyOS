@@ -1,3 +1,4 @@
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../../constants/DesignTokens';
 import { Article } from '../../model/Article';
 import { ArticleListViewModel, TabData } from '../../viewmodel/ArticleListViewModel';
 import { processText } from '../../util/EmojiUtil';
@@ -20,15 +21,15 @@ export struct ArticleListView {
       if (this.showTitle) {
         Row() {
           Text('文章')
-            .fontSize(20)
+            .fontSize(FontSize.LG_PLUS)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.font_primary'))
 
           Blank()
         }
         .width('100%')
-        .height(56)
-        .padding({ left: 16, right: 16 })
+        .height(ComponentSize.LIST_ITEM)
+        .padding({ left: Spacing.LG, right: Spacing.LG })
     .backgroundColor($r('app.color.card_background'))
       }
 
@@ -36,21 +37,21 @@ export struct ArticleListView {
         ForEach(this.tabs, (title: string, index: number) => {
           Column() {
             Text(title)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor(this.viewModel.currentTab === index ? $r('app.color.brand') : $r('app.color.font_secondary'))
               .fontWeight(this.viewModel.currentTab === index ? FontWeight.Medium : FontWeight.Normal)
 
             Divider()
               .strokeWidth(2)
               .color($r('app.color.brand'))
-              .width(24)
-              .margin({ top: 4 })
-              .opacity(this.viewModel.currentTab === index ? 1 : 0)
+               .width(ComponentSize.ICON)
+               .margin({ top: Spacing.XS })
+               .opacity(this.viewModel.currentTab === index ? 1 : 0)
               .animation({ duration: 250, curve: Curve.EaseOut })
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
-          .padding({ top: 12, bottom: 12 })
+          .padding({ top: Spacing.MD, bottom: Spacing.MD })
           .onClick(() => {
             this.viewModel.switchTab(index);
             this.tabsController.changeIndex(index);
@@ -101,11 +102,11 @@ export struct ArticleListView {
       if (this.viewModel.tabDataList[tabIndex].hasMore) {
         ListItem() {
           Text(this.viewModel.tabDataList[tabIndex].isLoading ? '加载中...' : '加载更多')
-            .fontSize(14)
+            .fontSize(FontSize.MD)
             .fontColor($r('app.color.brand'))
             .width('100%')
             .textAlign(TextAlign.Center)
-            .padding(16)
+            .padding(Spacing.LG)
             .onClick(() => {
               this.viewModel.loadMore(tabIndex);
             })
@@ -124,7 +125,7 @@ export struct ArticleListView {
   ArticleCard(article: Article) {
     Column() {
       Text(processText(article.articleTitleEmoj || article.articleTitle))
-        .fontSize(16)
+        .fontSize(FontSize.LG)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.font_primary'))
         .maxLines(2)
@@ -134,22 +135,22 @@ export struct ArticleListView {
 
       if (article.articleAbstract || article.articlePreviewContent) {
         Text(processText(article.articleAbstract || article.articlePreviewContent || ''))
-          .fontSize(14)
+          .fontSize(FontSize.MD)
           .fontColor($r('app.color.font_secondary'))
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
-          .margin({ top: 8 })
+          .margin({ top: Spacing.SM })
           .textAlign(TextAlign.Start)
       }
 
       if (article.articleThumbnailURL) {
         Image(article.articleThumbnailURL)
           .width('100%')
-          .height(180)
+           .height(ComponentSize.THUMBNAIL_HEIGHT)
           .objectFit(ImageFit.Cover)
-          .borderRadius(8)
-          .margin({ top: 12 })
+          .borderRadius(BorderRadius.MD)
+          .margin({ top: Spacing.MD })
       }
 
       if (article.articleTags) {
@@ -157,17 +158,17 @@ export struct ArticleListView {
           ForEach(article.articleTags.split(','), (tag: string) => {
             if (tag.trim()) {
               Text(tag.trim())
-                .fontSize(11)
+                .fontSize(FontSize.XS)
                 .fontColor($r('app.color.brand'))
                 .backgroundColor($r('app.color.brand_light'))
-                .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                .borderRadius(4)
-                .margin({ right: 6 })
+                .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XXS, bottom: Spacing.XXS })
+                .borderRadius(BorderRadius.SM)
+                .margin({ right: Spacing.SM })
             }
           }, (tag: string) => tag)
         }
         .width('100%')
-        .margin({ top: 10 })
+        .margin({ top: Spacing.SMD })
         .justifyContent(FlexAlign.Start)
       }
 
@@ -175,32 +176,32 @@ export struct ArticleListView {
         Row() {
           Row() {
             Image(article.articleAuthorThumbnailURL48 || article.articleAuthorAvatarURL || '')
-              .width(24)
-              .height(24)
-              .borderRadius(12)
+              .width(ComponentSize.ICON)
+              .height(ComponentSize.ICON)
+              .borderRadius(BorderRadius.LG)
               .backgroundColor($r('app.color.background_tertiary'))
 
             Text(article.articleAuthorName)
-              .fontSize(13)
+              .fontSize(FontSize.SMD)
               .fontColor($r('app.color.font_secondary'))
-              .margin({ left: 8 })
+              .margin({ left: Spacing.SM })
           }
 
           Blank()
 
           Row() {
             Text("阅读 " + (article.articleViewCntDisplayFormat || article.articleViewCount.toString()))
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
-              .margin({ right: 12 })
+              .margin({ right: Spacing.MD })
 
             Text("评论 " + article.articleCommentCount.toString())
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
-              .margin({ right: 12 })
+              .margin({ right: Spacing.MD })
 
             Text("点赞 " + article.articleGoodCnt.toString())
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
           }
         }
@@ -209,20 +210,20 @@ export struct ArticleListView {
         Row() {
           Blank()
           Text(article.timeAgo || TimeUtil.formatTime(article.articleCreateTime))
-            .fontSize(11)
+            .fontSize(FontSize.XS)
             .fontColor($r('app.color.font_tertiary'))
         }
         .width('100%')
-        .margin({ top: 4 })
+        .margin({ top: Spacing.XS })
       }
       .width('100%')
-      .margin({ top: 12 })
+      .margin({ top: Spacing.MD })
     }
     .width('100%')
-    .padding(16)
+    .padding(Spacing.LG)
     .backgroundColor($r('app.color.background_primary'))
-    .borderRadius(8)
-    .margin({ bottom: 8 })
+    .borderRadius(BorderRadius.MD)
+    .margin({ bottom: Spacing.SM })
     .onClick(() => {
       try {
         this.getUIContext().getRouter().pushUrl({

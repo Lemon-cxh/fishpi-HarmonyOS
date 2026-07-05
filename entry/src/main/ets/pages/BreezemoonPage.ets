@@ -3,6 +3,7 @@ import { Breezemoon } from '../model/Breezemoon';
 import { TimeUtil } from '../util/TimeUtil';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 @Entry
 @Component
@@ -17,12 +18,13 @@ struct BreezemoonPage {
 
   build() {
     HdsNavigation() {
-      Column() {
+      ResponsiveContainer() {
+        Column() {
         if (this.viewModel.isLoading && this.viewModel.breezemoons.length === 0) {
           Column() {
             LoadingProgress()
-              .width(40)
-              .height(40)
+              .width(ComponentSize.LOADER)
+              .height(ComponentSize.LOADER)
             Text('加载中...')
               .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_tertiary'))
@@ -33,7 +35,7 @@ struct BreezemoonPage {
         } else if (this.viewModel.breezemoons.length === 0) {
           Column() {
             Text('🌙')
-              .fontSize(48)
+              .fontSize(FontSize.EMOJI)
             Text('暂无清风明月')
               .fontSize(FontSize.LG)
               .fontColor($r('app.color.font_tertiary'))
@@ -71,7 +73,7 @@ struct BreezemoonPage {
               TextInput({ placeholder: '写下你的想法...', text: this.viewModel.publishContent })
                 .type(InputType.Normal)
                 .width('100%')
-                .height(120)
+                 .height(ComponentSize.INPUT_PUBLISH)
                 .backgroundColor($r('app.color.background_secondary'))
                 .borderRadius(BorderRadius.MD)
                 .padding(Spacing.MD)
@@ -119,6 +121,7 @@ struct BreezemoonPage {
       }
       .width('100%')
       .height('100%')
+      }
     }
     .titleBar({
       enableComponentSafeArea: true,
@@ -159,9 +162,9 @@ struct BreezemoonPage {
     Column() {
       Row() {
         Image(item.breezemoonAuthorAvatarURL || '')
-          .width(ComponentSize.AVATAR_SM + 4)
-          .height(ComponentSize.AVATAR_SM + 4)
-          .borderRadius((ComponentSize.AVATAR_SM + 4) / 2)
+          .width(ComponentSize.AVATAR_XS)
+          .height(ComponentSize.AVATAR_XS)
+          .borderRadius(BorderRadius.FULL)
           .backgroundColor($r('app.color.background_tertiary'))
 
         Column() {
@@ -175,12 +178,12 @@ struct BreezemoonPage {
             .fontColor($r('app.color.font_tertiary'))
         }
         .alignItems(HorizontalAlign.Start)
-        .margin({ left: 10 })
+        .margin({ left: Spacing.SMD })
       }
       .width('100%')
 
       Text(item.breezemoonContent)
-        .fontSize(15)
+        .fontSize(FontSize.MLG)
         .fontColor($r('app.color.font_primary'))
         .lineHeight(24)
         .margin({ top: Spacing.MD })

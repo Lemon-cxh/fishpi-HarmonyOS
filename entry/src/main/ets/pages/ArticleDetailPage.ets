@@ -22,6 +22,7 @@ struct ArticleDetailPage {
   private scroller: Scroller = new Scroller();
 
   @StorageProp('topRectHeight') topRectHeight: number = 0;
+  @StorageProp('bottomRectHeight') bottomRectHeight: number = 0;
 
   private themeListener = (dark: boolean): void => {
     this.isDarkMode = dark;
@@ -45,6 +46,14 @@ struct ArticleDetailPage {
   aboutToDisappear(): void {
     ThemeUtil.removeThemeChangeListener(this.themeListener);
     this.viewModel.destroy();
+  }
+
+  private getStatusBarHeight(): number {
+    return this.topRectHeight > 0 ? this.getUIContext().px2vp(this.topRectHeight) : 0;
+  }
+
+  private getNavBarHeight(): number {
+    return this.bottomRectHeight > 0 ? this.getUIContext().px2vp(this.bottomRectHeight) : 0;
   }
 
   private configureMarkdownStyle(): void {
@@ -83,18 +92,19 @@ struct ArticleDetailPage {
 
   build() {
     HdsNavigation() {
-      Column() {
+      Stack({ alignContent: Alignment.Bottom }) {
         if (this.viewModel.isLoading) {
           Column() {
             LoadingProgress()
-              .width(40)
-              .height(40)
+              .width(ComponentSize.LOADER)
+              .height(ComponentSize.LOADER)
             Text('加载中...')
               .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_tertiary'))
               .margin({ top: Spacing.MD })
           }
-          .layoutWeight(1)
+          .width('100%')
+          .height('100%')
           .justifyContent(FlexAlign.Center)
         } else if (this.viewModel.article) {
           List({ scroller: this.scroller }) {
@@ -107,8 +117,8 @@ struct ArticleDetailPage {
 
                 Row() {
                   Image(this.viewModel.article!.articleAuthorThumbnailURL48 || this.viewModel.article!.articleAuthorAvatarURL || '')
-                    .width(ComponentSize.AVATAR_SM + 4)
-                    .height(ComponentSize.AVATAR_SM + 4)
+                    .width(ComponentSize.AVATAR_XS)
+                    .height(ComponentSize.AVATAR_XS)
                     .borderRadius(BorderRadius.FULL)
                     .backgroundColor($r('app.color.background_tertiary'))
 
@@ -130,7 +140,7 @@ struct ArticleDetailPage {
                   Button('关注')
                     .type(ButtonType.Capsule)
                     .height(ComponentSize.BUTTON_SM)
-                    .width(60)
+                    .width(ComponentSize.BUTTON_FOLLOW_WIDTH)
                     .fontSize(FontSize.SM)
                     .backgroundColor($r('app.color.brand'))
                     .fontColor($r('app.color.font_on_primary'))
@@ -186,15 +196,15 @@ struct ArticleDetailPage {
                 if (!this.viewModel.shouldRenderContent) {
                   Column() {
                     LoadingProgress()
-                      .width(30)
-                      .height(30)
+                      .width(ComponentSize.LOADER_SM)
+                      .height(ComponentSize.LOADER_SM)
                     Text('内容加载中...')
                       .fontSize(FontSize.SM)
                       .fontColor($r('app.color.font_tertiary'))
                       .margin({ top: Spacing.SM })
                   }
                   .width('100%')
-                  .height(200)
+                  .height(ComponentSize.CONTENT_PLACEHOLDER)
                   .justifyContent(FlexAlign.Center)
                 } else if (this.viewModel.useMarkdown) {
                   Markdown({
@@ -208,40 +218,6 @@ struct ArticleDetailPage {
               }
               .width('100%')
               .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
-              .backgroundColor($r('app.color.card_background'))
-              .borderRadius(BorderRadius.LG)
-            }
-
-            ListItem() {
-              Row() {
-                Button('👍 ' + this.viewModel.article!.articleGoodCnt)
-                  .type(ButtonType.Capsule)
-                  .height(ComponentSize.BUTTON_SM + 4)
-                  .fontSize(13)
-                  .backgroundColor(this.viewModel.isLiked ? $r('app.color.brand_light') : $r('app.color.background_secondary'))
-                  .fontColor(this.viewModel.isLiked ? $r('app.color.brand') : $r('app.color.font_secondary'))
-                  .borderRadius(BorderRadius.CAPSULE)
-                  .onClick(() => {
-                    this.viewModel.likeArticle();
-                  })
-
-                Button('🙏 ' + this.viewModel.article!.articleThankCnt)
-                  .type(ButtonType.Capsule)
-                  .height(ComponentSize.BUTTON_SM + 4)
-                  .fontSize(13)
-                  .backgroundColor($r('app.color.background_secondary'))
-                  .fontColor($r('app.color.font_secondary'))
-                  .margin({ left: Spacing.MD })
-                  .borderRadius(BorderRadius.CAPSULE)
-                  .onClick(() => {
-                    this.viewModel.thankArticle();
-                  })
-
-                Blank()
-              }
-              .width('100%')
-              .padding(Spacing.LG)
-              .backgroundColor($r('app.color.background_secondary'))
               .borderRadius(BorderRadius.LG)
             }
 
@@ -284,7 +260,6 @@ struct ArticleDetailPage {
               }
               .width('100%')
               .padding(Spacing.LG)
-              .backgroundColor($r('app.color.card_background'))
               .borderRadius(BorderRadius.LG)
             }
 
@@ -297,53 +272,59 @@ struct ArticleDetailPage {
             if (!this.viewModel.hasMoreComments && this.viewModel.commentCount > 0) {
               ListItem() {
                 Text('- 没有更多评论 -')
-                  .fontSize(13)
+                  .fontSize(FontSize.SMD)
                   .fontColor($r('app.color.font_tertiary'))
                   .width('100%')
                   .textAlign(TextAlign.Center)
                   .padding({ top: Spacing.LG, bottom: Spacing.LG })
               }
             }
+
+            ListItem() {
+              Row().height(56)
+            }
           }
-          .layoutWeight(1)
           .width('100%')
-          .clip(false)
+          .layoutWeight(1)
           .scrollBar(BarState.Off)
           .backgroundColor($r('app.color.background_primary'))
-
-          Row() {
-            TextInput({ placeholder: '写下你的评论...', text: this.viewModel.commentText })
-              .type(InputType.Normal)
-              .layoutWeight(1)
-              .height(ComponentSize.INPUT_MD)
-              .backgroundColor($r('app.color.card_background'))
-              .borderRadius(BorderRadius.CAPSULE)
-              .padding({ left: Spacing.LG, right: Spacing.LG })
-              .onChange((value: string) => {
-                this.viewModel.commentText = value;
-              })
-
-            Button('发送')
-              .type(ButtonType.Capsule)
-              .height(ComponentSize.INPUT_MD)
-              .width(70)
-              .backgroundColor($r('app.color.brand'))
-              .fontColor($r('app.color.font_on_primary'))
-              .fontSize(FontSize.MD)
-              .margin({ left: Spacing.MD })
-              .borderRadius(BorderRadius.CAPSULE)
-              .enabled(!this.viewModel.isSendingComment && this.viewModel.commentText.trim().length > 0)
-              .onClick(() => {
-                this.viewModel.postComment();
-              })
-          }
-          .width('100%')
-          .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
-          .backgroundColor($r('app.color.input_bar_background'))
         }
+
+        Row() {
+          TextInput({ placeholder: '写下你的评论...', text: this.viewModel.commentText })
+            .type(InputType.Normal)
+            .layoutWeight(1)
+            .height(ComponentSize.INPUT_MD)
+            .backgroundColor($r('app.color.background_secondary'))
+            .borderRadius(BorderRadius.CAPSULE)
+            .padding({ left: Spacing.LG, right: Spacing.LG })
+            .onChange((value: string) => {
+              this.viewModel.commentText = value;
+            })
+
+          SymbolGlyph($r('sys.symbol.hand_thumbsup_fill'))
+            .fontSize(ComponentSize.ICON)
+            .fontColor([this.viewModel.isLiked ? $r('app.color.brand') : $r('app.color.font_secondary')])
+            .margin({ left: Spacing.MD })
+            .onClick(() => {
+              this.viewModel.likeArticle();
+            })
+
+          SymbolGlyph($r('sys.symbol.heart_fill'))
+            .fontSize(ComponentSize.ICON)
+            .fontColor([$r('app.color.font_secondary')])
+            .margin({ left: Spacing.MD })
+            .onClick(() => {
+              this.viewModel.thankArticle();
+            })
+        }
+        .width('100%')
+        .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM + this.getNavBarHeight() })
+        .backgroundBlurStyle(BlurStyle.COMPONENT_ULTRA_THICK)
       }
       .width('100%')
-      .height('100%')
+      .layoutWeight(1)
+      .padding({ top: this.topRectHeight > 0 ? this.getUIContext().px2vp(this.topRectHeight) : 0 })
     }
     .titleBar({
       enableComponentSafeArea: true,
@@ -356,13 +337,10 @@ struct ArticleDetailPage {
           materialType: hdsMaterial.MaterialType.ADAPTIVE,
           materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
         }
-      },
-      content: {
-        title: {
-          mainTitle: this.viewModel.article ? processText(this.viewModel.article!.articleTitle) : '文章详情'
-        }
       }
     })
+    .hideTitleBar(true)
+    .hideBackButton(false)
     .bindToScrollable([this.scroller])
     .width('100%')
     .height('100%')
@@ -373,8 +351,8 @@ struct ArticleDetailPage {
     Column() {
       Row() {
         Image(comment.commentAuthorThumbnailURL || comment.commentAuthorAvatarURL || '')
-          .width(ComponentSize.AVATAR_SM + 4)
-          .height(ComponentSize.AVATAR_SM + 4)
+          .width(ComponentSize.AVATAR_XS)
+          .height(ComponentSize.AVATAR_XS)
           .borderRadius(BorderRadius.FULL)
           .backgroundColor($r('app.color.background_tertiary'))
 
@@ -390,7 +368,7 @@ struct ArticleDetailPage {
                 .fontSize(FontSize.XS)
                 .fontColor($r('app.color.font_on_primary'))
                 .backgroundColor($r('app.color.author_badge'))
-                .padding({ left: Spacing.XS, right: Spacing.XS, top: 1, bottom: 1 })
+                .padding({ left: Spacing.XXS, right: Spacing.XXS, top: Spacing.XXS, bottom: Spacing.XXS })
                 .borderRadius(BorderRadius.SM)
                 .margin({ left: Spacing.SM })
             }
@@ -401,7 +379,7 @@ struct ArticleDetailPage {
             .fontColor($r('app.color.font_tertiary'))
         }
         .alignItems(HorizontalAlign.Start)
-        .margin({ left: Spacing.SM + 2 })
+        .margin({ left: Spacing.SMD })
 
         Blank()
 
@@ -415,7 +393,7 @@ struct ArticleDetailPage {
 
       CommentContent({ htmlContent: comment.commentContent })
         .width('100%')
-        .margin({ top: Spacing.SM + 2 })
+        .margin({ top: Spacing.SMD })
 
       Row() {
         Blank()
@@ -462,7 +440,7 @@ struct ArticleDetailPage {
           .margin({ left: Spacing.XL })
       }
       .width('100%')
-      .margin({ top: Spacing.SM + 2 })
+      .margin({ top: Spacing.SMD })
 
       if (comment.commentThreadReplies && comment.commentThreadReplies.length > 0) {
         Column() {
@@ -483,13 +461,12 @@ struct ArticleDetailPage {
         .width('100%')
         .margin({ top: Spacing.MD })
         .padding({ left: 0, top: Spacing.SM, bottom: Spacing.SM })
-        .backgroundColor($r('app.color.reply_bg'))
+        .backgroundColor($r('app.color.background_primary'))
         .borderRadius(BorderRadius.MD)
       }
     }
     .width('100%')
     .padding(Spacing.LG)
-    .backgroundColor($r('app.color.card_background'))
     .borderRadius(BorderRadius.LG)
     .margin({ bottom: 1 })
   }
@@ -514,7 +491,7 @@ struct ArticleDetailPage {
               .fontSize(FontSize.XS)
               .fontColor($r('app.color.font_on_primary'))
               .backgroundColor($r('app.color.author_badge'))
-              .padding({ left: 3, right: 3, top: 1, bottom: 1 })
+              .padding({ left: Spacing.XXS, right: Spacing.XXS, top: Spacing.XXS, bottom: Spacing.XXS })
               .borderRadius(BorderRadius.SM)
               .margin({ left: Spacing.XS })
           }
@@ -534,7 +511,7 @@ struct ArticleDetailPage {
       .margin({ left: Spacing.SM })
     }
     .width('100%')
-    .padding({ top: Spacing.SM - 2, bottom: Spacing.SM - 2 })
+    .padding({ top: Spacing.XS, bottom: Spacing.XS })
     .alignItems(VerticalAlign.Top)
   }
 }

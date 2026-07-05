@@ -3,6 +3,7 @@ import { PrivateMessage } from '../model/PrivateChat';
 import { TimeUtil } from '../util/TimeUtil';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 class PrivateChatDetailParams {
   userName: string = '';
@@ -47,19 +48,22 @@ struct PrivateChatDetailPage {
     HdsNavigation() {
       Column() {
         if (this.viewModel.isLoading && this.viewModel.messages.length === 0) {
-          Column() {
-            LoadingProgress()
-              .width(40)
-              .height(40)
-            Text('加载中...')
-              .fontSize(FontSize.SM)
-              .fontColor($r('app.color.font_tertiary'))
-              .margin({ top: Spacing.MD })
+          ResponsiveContainer() {
+            Column() {
+              LoadingProgress()
+                .width(ComponentSize.LOADER)
+                .height(ComponentSize.LOADER)
+              Text('加载中...')
+                .fontSize(FontSize.SM)
+                .fontColor($r('app.color.font_tertiary'))
+                .margin({ top: Spacing.MD })
+            }
+            .layoutWeight(1)
+            .justifyContent(FlexAlign.Center)
           }
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center)
         } else {
-          List({ scroller: this.scroller }) {
+          ResponsiveContainer() {
+            List({ scroller: this.scroller }) {
             ForEach(this.viewModel.messages, (msg: PrivateMessage) => {
               ListItem() {
                 this.MessageItem(msg)
@@ -70,6 +74,7 @@ struct PrivateChatDetailPage {
           .width('100%')
           .clip(false)
           .backgroundColor($r('app.color.background_secondary'))
+          }
 
           Row() {
             TextInput({ placeholder: '输入消息...', text: this.viewModel.inputText })
@@ -89,7 +94,7 @@ struct PrivateChatDetailPage {
             Button('发送')
               .type(ButtonType.Capsule)
               .height(ComponentSize.BUTTON_MD)
-              .width(70)
+              .width(ComponentSize.SEND_BUTTON_WIDTH)
               .backgroundColor($r('app.color.brand'))
               .fontColor($r('app.color.font_on_primary'))
               .fontSize(FontSize.MD)
@@ -147,36 +152,36 @@ struct PrivateChatDetailPage {
 
         Column() {
           Text(msg.content)
-            .fontSize(FontSize.MD + 1)
+            .fontSize(FontSize.MLG)
             .fontColor($r('app.color.font_on_primary'))
             .backgroundColor($r('app.color.bubble_self'))
-            .padding({ left: Spacing.MD, right: Spacing.MD, top: 10, bottom: 10 })
+            .padding({ left: Spacing.MD, right: Spacing.MD, top: Spacing.SMD, bottom: Spacing.SMD })
             .borderRadius(BorderRadius.MD)
 
           Text(TimeUtil.formatTime(msg.time))
-            .fontSize(FontSize.XS + 1)
+            .fontSize(FontSize.XS)
             .fontColor($r('app.color.font_tertiary'))
             .margin({ top: Spacing.XS })
         }
         .alignItems(HorizontalAlign.End)
-        .margin({ left: 60 })
+         .margin({ left: ComponentSize.CHAT_BUBBLE_OFFSET })
       } else {
-        Image(msg.senderAvatar || this.viewModel.chatUserAvatar || '')
-          .width(36)
-          .height(36)
-          .borderRadius(18)
+          Image(msg.senderAvatar || this.viewModel.chatUserAvatar || '')
+            .width(ComponentSize.AVATAR_XS)
+            .height(ComponentSize.AVATAR_XS)
+            .borderRadius(BorderRadius.FULL)
           .backgroundColor($r('app.color.background_tertiary'))
 
         Column() {
           Text(msg.content)
-            .fontSize(FontSize.MD + 1)
+            .fontSize(FontSize.MLG)
             .fontColor($r('app.color.font_primary'))
             .backgroundColor($r('app.color.bubble_other'))
-            .padding({ left: Spacing.MD, right: Spacing.MD, top: 10, bottom: 10 })
+            .padding({ left: Spacing.MD, right: Spacing.MD, top: Spacing.SMD, bottom: Spacing.SMD })
             .borderRadius(BorderRadius.MD)
 
           Text(TimeUtil.formatTime(msg.time))
-            .fontSize(FontSize.XS + 1)
+            .fontSize(FontSize.XS)
             .fontColor($r('app.color.font_tertiary'))
             .margin({ top: Spacing.XS })
         }

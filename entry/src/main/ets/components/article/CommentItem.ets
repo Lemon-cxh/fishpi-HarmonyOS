@@ -1,6 +1,7 @@
 import { Comment, CommentThreadReply } from '../../model/Article';
 import { TimeUtil } from '../../util/TimeUtil';
 import { CommentContent } from '../common/CommentContent';
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../../constants/DesignTokens';
 
 @Component
 export struct CommentItem {
@@ -16,41 +17,41 @@ export struct CommentItem {
         // 评论头部
         Row() {
           Image(this.comment!.commentAuthorThumbnailURL || this.comment!.commentAuthorAvatarURL || '')
-            .width(36)
-            .height(36)
-            .borderRadius(18)
+            .width(ComponentSize.AVATAR_XS)
+            .height(ComponentSize.AVATAR_XS)
+            .borderRadius(BorderRadius.FULL)
             .backgroundColor($r('app.color.background_tertiary'))
 
           Column() {
             Row() {
               Text(this.comment!.commentAuthorNickName || this.comment!.commentAuthorName)
-                .fontSize(14)
+                .fontSize(FontSize.MD)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.font_primary'))
 
               if (this.comment!.commentIsArticleAuthor) {
                 Text('楼主')
-                  .fontSize(10)
+                  .fontSize(FontSize.XS)
                   .fontColor($r('app.color.font_on_primary'))
                   .backgroundColor($r('app.color.author_badge'))
-                  .padding({ left: 4, right: 4, top: 1, bottom: 1 })
-                  .borderRadius(2)
-                  .margin({ left: 6 })
+                  .padding({ left: Spacing.XS, right: Spacing.XS, top: Spacing.XXS, bottom: Spacing.XXS })
+                  .borderRadius(BorderRadius.XS)
+                  .margin({ left: Spacing.SM })
               }
             }
 
             Text(this.comment!.timeAgo || TimeUtil.formatTime(this.comment!.commentCreateTime || ''))
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
           }
           .alignItems(HorizontalAlign.Start)
-          .margin({ left: 10 })
+          .margin({ left: Spacing.SMD })
 
           Blank()
 
           if (this.comment!.commentThankCnt > 0) {
              Text("🙏 " + this.comment!.commentThankCnt.toString())
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
           }
         }
@@ -59,7 +60,7 @@ export struct CommentItem {
         // 评论内容
         CommentContent({ htmlContent: this.comment!.commentContent })
           .width('100%')
-          .margin({ top: 10 })
+          .margin({ top: Spacing.SMD })
 
         // 评论操作
         Row() {
@@ -67,12 +68,12 @@ export struct CommentItem {
 
           Row() {
             Text('👍')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
             if (this.comment!.commentGoodCnt && this.comment!.commentGoodCnt > 0) {
               Text(this.comment!.commentGoodCnt.toString())
-                .fontSize(12)
+                .fontSize(FontSize.SM)
                 .fontColor($r('app.color.font_tertiary'))
-                .margin({ left: 4 })
+                .margin({ left: Spacing.XS })
             }
           }
           .onClick(() => {
@@ -81,33 +82,33 @@ export struct CommentItem {
 
           Row() {
             Text('🙏')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
             if (this.comment!.commentThankCnt > 0) {
               Text(this.comment!.commentThankCnt.toString())
-                .fontSize(12)
+                .fontSize(FontSize.SM)
                 .fontColor($r('app.color.font_tertiary'))
-                .margin({ left: 4 })
+                .margin({ left: Spacing.XS })
             }
           }
-          .margin({ left: 20 })
+          .margin({ left: Spacing.LG_PLUS })
           .onClick(() => {
             this.onThank(this.comment!.oId);
           })
 
           if (this.comment!.commentThreadReplyCount && this.comment!.commentThreadReplyCount > 0) {
              Text("💬 " + this.comment!.commentThreadReplyCount.toString())
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor($r('app.color.font_tertiary'))
-              .margin({ left: 20 })
+              .margin({ left: Spacing.LG_PLUS })
           }
 
           Text('回复')
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.brand'))
-            .margin({ left: 20 })
+            .margin({ left: Spacing.LG_PLUS })
         }
         .width('100%')
-        .margin({ top: 10 })
+        .margin({ top: Spacing.SMD })
 
         // 回复预览列表
         if (this.comment!.commentThreadReplies && this.comment!.commentThreadReplies.length > 0) {
@@ -118,22 +119,22 @@ export struct CommentItem {
 
             if (this.comment!.commentThreadHasMore) {
                Text("查看更多 " + (this.comment!.commentThreadReplyCount! - this.comment!.commentThreadReplies!.length).toString() + " 条回复")
-                .fontSize(12)
+                .fontSize(FontSize.SM)
                 .fontColor($r('app.color.brand'))
                 .width('100%')
-                .padding({ top: 8, bottom: 8 })
+                .padding({ top: Spacing.SM, bottom: Spacing.SM })
             }
           }
           .width('100%')
-          .margin({ top: 12 })
-          .padding({ left: 0, top: 8, bottom: 8 })
+          .margin({ top: Spacing.MD })
+          .padding({ left: 0, top: Spacing.SM, bottom: Spacing.SM })
           .backgroundColor($r('app.color.reply_bg'))
-          .borderRadius(8)
+          .borderRadius(BorderRadius.MD)
         }
       }
     }
     .width('100%')
-    .padding(16)
+    .padding(Spacing.LG)
     .backgroundColor($r('app.color.background_primary'))
     .margin({ bottom: 1 })
   }
@@ -142,43 +143,43 @@ export struct CommentItem {
   ReplyItem(reply: CommentThreadReply) {
     Row() {
       Image(reply.commentAuthorThumbnailURL || '')
-        .width(24)
-        .height(24)
-        .borderRadius(12)
+        .width(ComponentSize.ICON)
+        .height(ComponentSize.ICON)
+        .borderRadius(ComponentSize.ICON / 2)
         .backgroundColor($r('app.color.background_tertiary'))
 
       Column() {
         Row() {
           Text(reply.commentAuthorNickName || reply.commentAuthorName)
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.font_primary'))
 
           if (reply.commentIsArticleAuthor) {
             Text('楼主')
-              .fontSize(9)
+              .fontSize(FontSize.XS)
               .fontColor($r('app.color.font_on_primary'))
               .backgroundColor($r('app.color.author_badge'))
-              .padding({ left: 3, right: 3, top: 1, bottom: 1 })
-              .borderRadius(2)
-              .margin({ left: 4 })
+               .padding({ left: Spacing.XXS, right: Spacing.XXS, top: Spacing.XXS, bottom: Spacing.XXS })
+              .borderRadius(BorderRadius.XS)
+              .margin({ left: Spacing.XS })
           }
 
           Text(reply.timeAgo || TimeUtil.formatTime(reply.commentCreateTime || ''))
-            .fontSize(10)
+            .fontSize(FontSize.XS)
             .fontColor($r('app.color.font_tertiary'))
-            .margin({ left: 8 })
+            .margin({ left: Spacing.SM })
         }
 
         CommentContent({ htmlContent: reply.commentContent })
           .width('100%')
-          .margin({ top: 4 })
+          .margin({ top: Spacing.XS })
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      .margin({ left: 8 })
+      .margin({ left: Spacing.SM })
     }
     .width('100%')
-    .padding({ top: 6, bottom: 6 })
+    .padding({ top: Spacing.XS, bottom: Spacing.XS })
     .alignItems(VerticalAlign.Top)
   }
 }

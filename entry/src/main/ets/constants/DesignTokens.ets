@@ -7,24 +7,33 @@
  * 间距令牌
  */
 export interface SpacingType {
+  XXS: number;
   XS: number;
   SM: number;
+  SMD: number;
   MD: number;
   LG: number;
+  LG_PLUS: number;
   XL: number;
   XXL: number;
   XXXL: number;
 }
 
 export const Spacing: SpacingType = {
+  /** 2vp */
+  XXS: 2,
   /** 4vp */
   XS: 4,
   /** 8vp */
   SM: 8,
+  /** 10vp */
+  SMD: 10,
   /** 12vp */
   MD: 12,
   /** 16vp */
   LG: 16,
+  /** 20vp */
+  LG_PLUS: 20,
   /** 24vp */
   XL: 24,
   /** 32vp */
@@ -37,15 +46,19 @@ export const Spacing: SpacingType = {
  * 圆角令牌
  */
 export interface BorderRadiusType {
+  XS: number;
   SM: number;
   MD: number;
   LG: number;
   XL: number;
+  XXL: number;
   CAPSULE: number;
   FULL: number;
 }
 
 export const BorderRadius: BorderRadiusType = {
+  /** 2vp - 微小角 (徽标等) */
+  XS: 2,
   /** 4vp - 标签、小按钮 */
   SM: 4,
   /** 8vp - 卡片、输入框 */
@@ -54,6 +67,8 @@ export const BorderRadius: BorderRadiusType = {
   LG: 12,
   /** 16vp - 大卡片 */
   XL: 16,
+  /** 20vp - 超大圆角 */
+  XXL: 20,
   /** 24vp - 胶囊按钮 */
   CAPSULE: 24,
   /** 999vp - 全圆角 (头像等) */
@@ -66,11 +81,15 @@ export const BorderRadius: BorderRadiusType = {
 export interface FontSizeType {
   XS: number;
   SM: number;
+  SMD: number;
   MD: number;
+  MLG: number;
   LG: number;
+  LG_PLUS: number;
   XL: number;
   XXL: number;
   XXXL: number;
+  EMOJI: number;
 }
 
 export const FontSize: FontSizeType = {
@@ -78,16 +97,24 @@ export const FontSize: FontSizeType = {
   XS: 10,
   /** 12fp */
   SM: 12,
+  /** 13fp */
+  SMD: 13,
   /** 14fp */
   MD: 14,
+  /** 15fp */
+  MLG: 15,
   /** 16fp */
   LG: 16,
+  /** 20fp */
+  LG_PLUS: 20,
   /** 18fp */
   XL: 18,
   /** 22fp */
   XXL: 22,
   /** 28fp */
-  XXXL: 28
+  XXXL: 28,
+  /** 48fp - 装饰性 Emoji/图标 */
+  EMOJI: 48
 };
 
 /**
@@ -133,17 +160,30 @@ export interface ComponentSizeType {
   BUTTON_SM: number;
   BUTTON_MD: number;
   BUTTON_LG: number;
+  BUTTON_FOLLOW_WIDTH: number;
   INPUT_SM: number;
   INPUT_MD: number;
   INPUT_LG: number;
+  INPUT_PUBLISH: number;
   LIST_ITEM: number;
   LIST_ITEM_LARGE: number;
+  AVATAR_XS: number;
   AVATAR_SM: number;
   AVATAR_MD: number;
   AVATAR_LG: number;
   AVATAR_XL: number;
   ICON: number;
   ICON_SM: number;
+  ICON_LG: number;
+  LOADER: number;
+  LOADER_SM: number;
+  SEND_BUTTON_WIDTH: number;
+  BADGE_DOT: number;
+  LOGO_CIRCLE: number;
+  LOGO_ICON: number;
+  CONTENT_PLACEHOLDER: number;
+  THUMBNAIL_HEIGHT: number;
+  CHAT_BUBBLE_OFFSET: number;
   NAV_BAR: number;
   TAB_BAR: number;
 }
@@ -155,6 +195,8 @@ export const ComponentSize: ComponentSizeType = {
   BUTTON_MD: 40,
   /** 大按钮高度 48vp */
   BUTTON_LG: 48,
+  /** 关注按钮宽度 60vp */
+  BUTTON_FOLLOW_WIDTH: 60,
 
   /** 小输入框高度 36vp */
   INPUT_SM: 36,
@@ -162,12 +204,16 @@ export const ComponentSize: ComponentSizeType = {
   INPUT_MD: 44,
   /** 大输入框高度 48vp */
   INPUT_LG: 48,
+  /** 发布输入框高度 120vp */
+  INPUT_PUBLISH: 120,
 
   /** 列表项高度 56vp */
   LIST_ITEM: 56,
   /** 大列表项高度 72vp */
   LIST_ITEM_LARGE: 72,
 
+  /** 超小头像 36vp */
+  AVATAR_XS: 36,
   /** 小头像 32vp */
   AVATAR_SM: 32,
   /** 中头像 48vp */
@@ -181,6 +227,29 @@ export const ComponentSize: ComponentSizeType = {
   ICON: 24,
   /** 小图标 16vp */
   ICON_SM: 16,
+  /** 大图标/Emoji 40vp */
+  ICON_LG: 40,
+
+  /** 加载指示器 40vp */
+  LOADER: 40,
+  /** 小加载指示器 30vp */
+  LOADER_SM: 30,
+
+  /** 发送按钮宽度 70vp */
+  SEND_BUTTON_WIDTH: 70,
+
+  /** 未读红点 8vp */
+  BADGE_DOT: 8,
+  /** Logo 圆圈 120vp */
+  LOGO_CIRCLE: 120,
+  /** Logo 图标 80vp */
+  LOGO_ICON: 80,
+  /** 内容占位高度 200vp */
+  CONTENT_PLACEHOLDER: 200,
+  /** 缩略图高度 180vp */
+  THUMBNAIL_HEIGHT: 180,
+  /** 聊天气泡偏移 60vp */
+  CHAT_BUBBLE_OFFSET: 60,
 
   /** 导航栏高度 56vp */
   NAV_BAR: 56,

@@ -1,7 +1,9 @@
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
 import { NotificationViewModel } from '../viewmodel/NotificationViewModel';
 import { Notification, NotificationType } from '../model/Notification';
 import { TimeUtil } from '../util/TimeUtil';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 interface NotificationTabConfig {
   title: string;
@@ -29,26 +31,27 @@ struct NotificationPage {
 
   build() {
     HdsNavigation() {
-      Column() {
+      ResponsiveContainer() {
+        Column() {
         Row() {
           ForEach(this.tabs, (tab: NotificationTabConfig, index: number) => {
             Column() {
               Text(tab.title)
-                .fontSize(14)
+                .fontSize(FontSize.MD)
                 .fontColor(this.viewModel.currentTab === index ? $r('app.color.brand') : $r('app.color.font_secondary'))
                 .fontWeight(this.viewModel.currentTab === index ? FontWeight.Medium : FontWeight.Normal)
 
               Divider()
                 .strokeWidth(2)
                 .color($r('app.color.brand'))
-                .width(24)
-                .margin({ top: 4 })
-                .opacity(this.viewModel.currentTab === index ? 1 : 0)
+                 .width(ComponentSize.ICON)
+                 .margin({ top: Spacing.XS })
+                 .opacity(this.viewModel.currentTab === index ? 1 : 0)
                 .animation({ duration: 250, curve: Curve.EaseOut })
             }
             .layoutWeight(1)
             .justifyContent(FlexAlign.Center)
-            .padding({ top: 12, bottom: 12 })
+            .padding({ top: Spacing.MD, bottom: Spacing.MD })
             .onClick(() => {
               this.viewModel.switchTab(index);
             })
@@ -60,23 +63,23 @@ struct NotificationPage {
         if (this.viewModel.isLoading && this.viewModel.notifications.length === 0) {
           Column() {
             LoadingProgress()
-              .width(40)
-              .height(40)
+              .width(ComponentSize.LOADER)
+              .height(ComponentSize.LOADER)
             Text('加载中...')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_tertiary'))
-              .margin({ top: 12 })
+              .margin({ top: Spacing.MD })
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else if (this.viewModel.notifications.length === 0) {
           Column() {
             Text('🔔')
-              .fontSize(48)
+              .fontSize(FontSize.EMOJI)
             Text('暂无通知')
-              .fontSize(16)
+              .fontSize(FontSize.LG)
               .fontColor($r('app.color.font_tertiary'))
-              .margin({ top: 12 })
+              .margin({ top: Spacing.MD })
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
@@ -96,6 +99,7 @@ struct NotificationPage {
       }
       .width('100%')
       .height('100%')
+      }
     }
     .titleBar({
       enableComponentSafeArea: true,
@@ -135,38 +139,38 @@ struct NotificationPage {
   NotificationItem(notification: Notification) {
     Row() {
       Text(this.viewModel.getNotificationIcon(notification.type))
-        .fontSize(20)
-        .width(40)
-        .height(40)
+         .fontSize(FontSize.LG_PLUS)
+         .width(ComponentSize.ICON_LG)
+        .height(ComponentSize.ICON_LG)
         .textAlign(TextAlign.Center)
         .backgroundColor($r('app.color.background_tertiary'))
-        .borderRadius(20)
+        .borderRadius(BorderRadius.FULL)
 
       Column() {
         Text(notification.content)
-          .fontSize(14)
+          .fontSize(FontSize.MD)
           .fontColor($r('app.color.font_primary'))
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
 
         Text(TimeUtil.formatTime(notification.time))
-          .fontSize(12)
+          .fontSize(FontSize.SM)
           .fontColor($r('app.color.font_tertiary'))
-          .margin({ top: 6 })
+          .margin({ top: Spacing.SM })
       }
       .layoutWeight(1)
-      .margin({ left: 12 })
+      .margin({ left: Spacing.MD })
       .alignItems(HorizontalAlign.Start)
 
       if (!notification.read) {
-        Circle()
-          .width(8)
-          .height(8)
+         Circle()
+          .width(ComponentSize.BADGE_DOT)
+          .height(ComponentSize.BADGE_DOT)
           .fill($r('app.color.color_warning'))
       }
     }
     .width('100%')
-    .padding(16)
+    .padding(Spacing.LG)
     .backgroundColor($r('app.color.card_background'))
     .margin({ bottom: 1 })
   }

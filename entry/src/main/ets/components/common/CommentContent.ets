@@ -4,6 +4,7 @@
  */
 
 import { parseHtmlContent, ContentSegment } from '../../util/HtmlParserUtil';
+import { Spacing, FontSize } from '../../constants/DesignTokens';
 
 @Component
 export struct CommentContent {
@@ -21,7 +22,7 @@ export struct CommentContent {
       ForEach(this.segments, (segment: ContentSegment, index: number) => {
         if (segment.type === 'text') {
           Text(segment.content || '')
-            .fontSize(14)
+            .fontSize(FontSize.MD)
             .fontColor($r('app.color.font_primary'))
             .lineHeight(20)
             .width('100%')
@@ -30,7 +31,7 @@ export struct CommentContent {
             .width('100%')
             .constraintSize({ maxHeight: 150 })
             .objectFit(ImageFit.Contain)
-            .margin({ top: 4, bottom: 4 })
+            .margin({ top: Spacing.XS, bottom: Spacing.XS })
         }
       }, (segment: ContentSegment, index: number) => index.toString() + "_" + segment.type)
     }

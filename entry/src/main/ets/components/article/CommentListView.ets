@@ -1,6 +1,7 @@
 import { Comment } from '../../model/Article';
 import { CommentItem } from './CommentItem';
 import { CommentDataSource } from '../../viewmodel/ArticleDetailViewModel';
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../../constants/DesignTokens';
 
 @Component
 export struct CommentListView {
@@ -19,7 +20,7 @@ export struct CommentListView {
       // 评论区标题和筛选
       Row() {
         Text("评论 (" + this.commentCount.toString() + ")")
-          .fontSize(16)
+          .fontSize(FontSize.LG)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.font_primary'))
 
@@ -27,23 +28,23 @@ export struct CommentListView {
 
         Row() {
           Text(this.commentSort === 'hot' ? '🔥 热门' : '🕐 最新')
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.brand'))
-            .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+            .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
             .backgroundColor($r('app.color.brand_light'))
-            .borderRadius(4)
+            .borderRadius(BorderRadius.SM)
             .onClick(() => {
               this.onToggleSort();
             })
 
           if (this.hasAuthorId) {
             Text(this.onlyAuthor ? '👤 只看楼主' : '👥 全部')
-              .fontSize(12)
+              .fontSize(FontSize.SM)
               .fontColor(this.onlyAuthor ? $r('app.color.brand') : $r('app.color.font_secondary'))
-              .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+              .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
               .backgroundColor(this.onlyAuthor ? $r('app.color.brand_light') : $r('app.color.background_secondary'))
-              .borderRadius(4)
-              .margin({ left: 8 })
+              .borderRadius(BorderRadius.SM)
+              .margin({ left: Spacing.SM })
               .onClick(() => {
                 this.onToggleOnlyAuthor();
               })
@@ -51,7 +52,7 @@ export struct CommentListView {
         }
       }
       .width('100%')
-      .padding(16)
+      .padding(Spacing.LG)
       .backgroundColor($r('app.color.background_primary'))
 
       // 评论列表

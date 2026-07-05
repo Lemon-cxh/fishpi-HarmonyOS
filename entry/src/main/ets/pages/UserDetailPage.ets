@@ -5,6 +5,7 @@ import { RouterConstants } from '../constants/RouterConstants';
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 import { LengthMetrics } from '@kit.ArkUI';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 class UserDetailParams {
   userName: string = '';
@@ -44,11 +45,12 @@ struct UserDetailPage {
 
   build() {
     HdsNavigation() {
-      if (this.viewModel.isLoading) {
+      ResponsiveContainer() {
+        if (this.viewModel.isLoading) {
         Column() {
           LoadingProgress()
-            .width(40)
-            .height(40)
+            .width(ComponentSize.LOADER)
+            .height(ComponentSize.LOADER)
           Text('加载中...')
             .fontSize(FontSize.MD)
             .fontColor($r('app.color.font_tertiary'))
@@ -75,8 +77,8 @@ struct UserDetailPage {
                     Divider()
                       .strokeWidth(2)
                       .color($r('app.color.brand'))
-                      .width(24)
-                      .margin({ top: Spacing.XS })
+                     .width(ComponentSize.ICON)
+                     .margin({ top: Spacing.XS })
                   }
                 }
                 .layoutWeight(1)
@@ -96,10 +98,10 @@ struct UserDetailPage {
           if (this.viewModel.currentTab === 0) {
             ListItem() {
               Column() {
-                Text('暂无文章')
+                  Text('暂无文章')
                   .fontSize(FontSize.MD)
                   .fontColor($r('app.color.font_tertiary'))
-                  .padding(40)
+                  .padding(Spacing.XXXL)
               }
               .width('100%')
               .justifyContent(FlexAlign.Center)
@@ -117,7 +119,7 @@ struct UserDetailPage {
                   Text('暂无清风明月')
                     .fontSize(FontSize.MD)
                     .fontColor($r('app.color.font_tertiary'))
-                    .padding(40)
+                    .padding(Spacing.XXXL)
                 }
                 .width('100%')
                 .justifyContent(FlexAlign.Center)
@@ -130,6 +132,7 @@ struct UserDetailPage {
         .clip(false)
         .scrollBar(BarState.Off)
         .backgroundColor($r('app.color.background_secondary'))
+      }
       }
     }
     .width('100%')
@@ -236,7 +239,7 @@ struct UserDetailPage {
           Button(this.viewModel.isFollowing ? '已关注' : '关注')
             .type(ButtonType.Capsule)
             .layoutWeight(1)
-            .height(ComponentSize.BUTTON_SM + 4)
+            .height(ComponentSize.INPUT_SM)
             .backgroundColor(this.viewModel.isFollowing ? $r('app.color.card_background') : $r('app.color.brand'))
             .fontColor(this.viewModel.isFollowing ? $r('app.color.font_secondary') : $r('app.color.font_on_primary'))
             .fontSize(FontSize.MD)
@@ -248,7 +251,7 @@ struct UserDetailPage {
           Button('私聊')
             .type(ButtonType.Capsule)
             .layoutWeight(1)
-            .height(ComponentSize.BUTTON_SM + 4)
+            .height(ComponentSize.INPUT_SM)
             .backgroundColor($r('app.color.card_background'))
             .fontColor($r('app.color.font_secondary'))
             .fontSize(FontSize.MD)
@@ -272,7 +275,7 @@ struct UserDetailPage {
   BreezemoonItem(item: Breezemoon) {
     Column() {
       Text(item.breezemoonContent)
-        .fontSize(FontSize.MD + 1)
+        .fontSize(FontSize.MLG)
         .fontColor($r('app.color.font_primary'))
         .lineHeight(24)
 

@@ -1,3 +1,4 @@
+import { Spacing, BorderRadius, FontSize, ComponentSize } from '../../constants/DesignTokens';
 import { MessageGroup } from '../../model/Message';
 import { ChatRoomViewModel } from '../../viewmodel/ChatRoomViewModel';
 import { MessageGroupComponent } from './MessageGroupComponent';
@@ -53,34 +54,34 @@ export struct ChatRoomView {
         if (this.viewModel.discuss) {
           Row() {
             Text('📌 ' + this.viewModel.discuss)
-              .fontSize(13)
+              .fontSize(FontSize.SMD)
               .fontColor($r('app.color.font_secondary'))
               .backgroundColor($r('app.color.brand_light'))
-              .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-              .borderRadius(4)
+              .padding({ left: Spacing.SM, right: Spacing.SM, top: Spacing.XS, bottom: Spacing.XS })
+              .borderRadius(BorderRadius.SM)
           }
           .width('100%')
-          .padding({ left: 16, top: 8, bottom: 8 })
+          .padding({ left: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
         }
 
         if (this.viewModel.onlineCount > 0) {
           Text('当前在线: ' + this.viewModel.onlineCount.toString() + ' 人')
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.font_tertiary'))
             .width('100%')
             .textAlign(TextAlign.Center)
-            .padding({ top: 4, bottom: 4 })
+            .padding({ top: Spacing.XS, bottom: Spacing.XS })
         }
 
         List({ scroller: this.scroller }) {
           if (this.viewModel.hasMoreMessages) {
             ListItem() {
               Text(this.viewModel.isLoadingMore ? '加载中...' : '加载更多消息')
-                .fontSize(14)
+                .fontSize(FontSize.MD)
                 .fontColor($r('app.color.brand'))
                 .width('100%')
                 .textAlign(TextAlign.Center)
-                .padding(12)
+                .padding(Spacing.MD)
                 .onClick(() => {
                   this.viewModel.loadMoreMessages();
                 })
@@ -124,10 +125,10 @@ export struct ChatRoomView {
           TextInput({ placeholder: '输入消息...', text: this.localInputText, controller: this.textInputController })
             .type(InputType.Normal)
             .layoutWeight(1)
-            .height(40)
+            .height(ComponentSize.BUTTON_MD)
             .backgroundColor($r('app.color.card_background'))
-            .borderRadius(20)
-            .padding({ left: 16, right: 16 })
+            .borderRadius(BorderRadius.XXL)
+            .padding({ left: Spacing.LG, right: Spacing.LG })
             .onChange((value: string) => {
               this.localInputText = value;
               this.viewModel.inputText = value;
@@ -138,19 +139,19 @@ export struct ChatRoomView {
 
           Button('发送')
             .type(ButtonType.Capsule)
-            .height(40)
-            .width(70)
+            .height(ComponentSize.BUTTON_MD)
+            .width(ComponentSize.SEND_BUTTON_WIDTH)
             .backgroundColor($r('app.color.brand'))
             .fontColor($r('app.color.font_on_primary'))
-            .fontSize(14)
-            .margin({ left: 12 })
+            .fontSize(FontSize.MD)
+            .margin({ left: Spacing.MD })
             .enabled(this.localInputText.trim().length > 0)
             .onClick(() => {
               this.viewModel.sendMessage();
             })
         }
         .width('100%')
-        .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+        .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
         .backgroundBlurStyle(BlurStyle.COMPONENT_ULTRA_THICK)
       }
       .width('100%')
@@ -160,17 +161,17 @@ export struct ChatRoomView {
       if (this.showScrollToBottom) {
         Button() {
           SymbolGlyph($r('sys.symbol.chevron_down'))
-            .fontSize(18)
+            .fontSize(FontSize.XL)
             .fontColor([$r('sys.color.icon_on_primary')])
         }
         .type(ButtonType.Circle)
-        .width(40)
-        .height(40)
+        .width(ComponentSize.ICON_LG)
+        .height(ComponentSize.ICON_LG)
         .backgroundColor($r('app.color.brand'))
         .shadow({ radius: 8, color: '#33000000', offsetY: 2 })
         .alignSelf(ItemAlign.End)
         .offset({ y: -120 - this.bottomPadding })
-        .margin({ right: 16 })
+        .margin({ right: Spacing.LG })
         .onClick(() => {
           this.showScrollToBottom = false;
           this.scroller.scrollEdge(Edge.Bottom);

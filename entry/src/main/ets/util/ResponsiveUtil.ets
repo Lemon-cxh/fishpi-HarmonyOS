@@ -93,6 +93,7 @@ export class ResponsiveUtil {
 
     if (ResponsiveUtil.currentBreakpoint !== newBreakpoint) {
       ResponsiveUtil.currentBreakpoint = newBreakpoint;
+      AppStorage.setOrCreate('currentBreakpoint', newBreakpoint);
       ResponsiveUtil.notifyListeners();
     }
   }

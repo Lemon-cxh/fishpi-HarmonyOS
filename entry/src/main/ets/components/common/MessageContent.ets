@@ -1,3 +1,5 @@
+import { Spacing, BorderRadius, FontSize } from '../../constants/DesignTokens';
+
 /**
  * 消息内容渲染组件
  * 支持HTML、Markdown、图片
@@ -26,23 +28,23 @@ export struct MessageContent {
         Image(part.content)
           .width(this.maxImageWidth)
           .objectFit(ImageFit.Contain)
-          .borderRadius(8)
-          .margin({ top: 4, bottom: 4 })
+          .borderRadius(BorderRadius.MD)
+          .margin({ top: Spacing.XS, bottom: Spacing.XS })
       } else if (part.type === 'link') {
         Text(part.text)
-          .fontSize(14)
+          .fontSize(FontSize.MD)
           .fontColor($r('app.color.link_text'))
           .decoration({ type: TextDecorationType.Underline })
       } else if (part.type === 'code') {
         Text(part.text)
-          .fontSize(13)
+          .fontSize(FontSize.SMD)
           .fontColor($r('app.color.code_text'))
           .backgroundColor($r('app.color.background_secondary'))
-          .padding({ left: 4, right: 4, top: 2, bottom: 2 })
-          .borderRadius(4)
+          .padding({ left: Spacing.XS, right: Spacing.XS, top: Spacing.XXS, bottom: Spacing.XXS })
+          .borderRadius(BorderRadius.SM)
       } else {
         Text(part.text)
-          .fontSize(14)
+          .fontSize(FontSize.MD)
           .fontColor($r('app.color.font_primary'))
           .maxLines(20)
           .textOverflow({ overflow: TextOverflow.Ellipsis })

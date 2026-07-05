@@ -150,8 +150,8 @@ export struct ListItemRow {
     Row() {
       if (this.icon) {
         Text(this.icon)
-          .fontSize(20)
-          .margin({ right: Spacing.MD })
+           .fontSize(FontSize.LG_PLUS)
+           .margin({ right: Spacing.MD })
       }
 
       Text(this.title)
@@ -241,7 +241,7 @@ export struct EmptyState {
   build() {
     Column() {
       Text(this.icon)
-        .fontSize(48)
+         .fontSize(FontSize.EMOJI)
 
       Text(this.title)
         .fontSize(FontSize.LG)
@@ -271,8 +271,8 @@ export struct LoadingState {
   build() {
     Column() {
       LoadingProgress()
-        .width(40)
-        .height(40)
+        .width(ComponentSize.LOADER)
+        .height(ComponentSize.LOADER)
         .color($r('app.color.brand'))
 
       Text(this.text)

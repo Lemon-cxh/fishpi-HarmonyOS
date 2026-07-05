@@ -1,6 +1,7 @@
 import { TransferViewModel } from '../viewmodel/TransferViewModel';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
 import { Spacing, BorderRadius, FontSize, ComponentSize, AnimationDuration } from '../constants/DesignTokens';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 @Entry
 @Component
@@ -14,89 +15,90 @@ struct TransferPage {
 
   build() {
     HdsNavigation() {
-      Scroll(this.scroller) {
+      ResponsiveContainer() {
+        Scroll(this.scroller) {
         Column() {
           Column() {
             Text('接收方用户名')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_secondary'))
-              .margin({ bottom: 8 })
+              .margin({ bottom: Spacing.SM })
 
             TextInput({ placeholder: '请输入用户名', text: this.viewModel.toUser })
               .type(InputType.Normal)
-              .height(44)
+              .height(ComponentSize.INPUT_MD)
               .width('100%')
               .backgroundColor($r('app.color.card_background'))
               .borderRadius(BorderRadius.MD)
-              .padding({ left: 12, right: 12 })
+              .padding({ left: Spacing.MD, right: Spacing.MD })
               .onChange((value: string) => {
                 this.viewModel.toUser = value;
               })
           }
           .width('100%')
-          .margin({ bottom: 20 })
+          .margin({ bottom: Spacing.LG_PLUS })
 
           Column() {
             Text('转账金额')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_secondary'))
-              .margin({ bottom: 8 })
+              .margin({ bottom: Spacing.SM })
 
             TextInput({ placeholder: '请输入积分数量', text: this.viewModel.amount })
               .type(InputType.Number)
-              .height(44)
+              .height(ComponentSize.INPUT_MD)
               .width('100%')
               .backgroundColor($r('app.color.card_background'))
               .borderRadius(BorderRadius.MD)
-              .padding({ left: 12, right: 12 })
+              .padding({ left: Spacing.MD, right: Spacing.MD })
               .onChange((value: string) => {
                 this.viewModel.amount = value;
               })
           }
           .width('100%')
-          .margin({ bottom: 20 })
+          .margin({ bottom: Spacing.LG_PLUS })
 
           Column() {
             Text('备注（可选）')
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.font_secondary'))
-              .margin({ bottom: 8 })
+              .margin({ bottom: Spacing.SM })
 
             TextInput({ placeholder: '请输入转账备注', text: this.viewModel.memo })
               .type(InputType.Normal)
-              .height(44)
+              .height(ComponentSize.INPUT_MD)
               .width('100%')
               .backgroundColor($r('app.color.card_background'))
               .borderRadius(BorderRadius.MD)
-              .padding({ left: 12, right: 12 })
+              .padding({ left: Spacing.MD, right: Spacing.MD })
               .onChange((value: string) => {
                 this.viewModel.memo = value;
               })
           }
           .width('100%')
-          .margin({ bottom: 20 })
+          .margin({ bottom: Spacing.LG_PLUS })
 
           if (this.viewModel.errorMessage) {
             Text(this.viewModel.errorMessage)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.color_warning'))
-              .margin({ bottom: 16 })
+              .margin({ bottom: Spacing.LG })
           }
 
           if (this.viewModel.successMessage) {
             Text(this.viewModel.successMessage)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontColor($r('app.color.color_confirm'))
-              .margin({ bottom: 16 })
+              .margin({ bottom: Spacing.LG })
           }
 
           Button(this.viewModel.isLoading ? '转账中...' : '确认转账')
             .type(ButtonType.Capsule)
             .width('100%')
-            .height(48)
+            .height(ComponentSize.BUTTON_LG)
             .backgroundColor($r('app.color.brand'))
             .fontColor($r('app.color.font_on_primary'))
-            .fontSize(16)
+            .fontSize(FontSize.LG)
             .enabled(!this.viewModel.isLoading)
             .scale({
               x: this.isPressed ? 0.98 : 1,
@@ -118,16 +120,17 @@ struct TransferPage {
             })
 
           Text('转账操作不可撤销，请确认信息无误后再进行转账')
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.font_tertiary'))
-            .margin({ top: 16 })
+            .margin({ top: Spacing.LG })
         }
         .width('100%')
-        .padding(16)
+        .padding(Spacing.LG)
       }
       .width('100%')
       .height('100%')
       .clip(false)
+      }
     }
     .titleBar({
       enableComponentSafeArea: true,

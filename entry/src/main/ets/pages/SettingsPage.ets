@@ -3,6 +3,7 @@ import { ThemeUtil, ThemeMode } from '../util/ThemeUtil';
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../constants/DesignTokens';
 import { RouterConstants } from '../constants/RouterConstants';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 @Entry
 @Component
@@ -32,7 +33,8 @@ struct SettingsPage {
 
   build() {
     HdsNavigation() {
-      List({ scroller: this.scroller }) {
+      ResponsiveContainer() {
+        List({ scroller: this.scroller }) {
         ListItem() {
           this.SettingItem('账号', this.viewModel.userName)
         }
@@ -96,6 +98,7 @@ struct SettingsPage {
       .width('100%')
       .clip(false)
       .divider({ strokeWidth: 0.5, color: $r('app.color.comp_divider') })
+      }
     }
     .titleBar({
       enableComponentSafeArea: true,
@@ -184,7 +187,7 @@ struct SettingsPage {
   ThemeModeOption(label: string, mode: ThemeMode) {
     Column() {
       Text(mode === ThemeMode.LIGHT ? '☀️' : mode === ThemeMode.DARK ? '🌙' : '⚙️')
-        .fontSize(24)
+        .fontSize(ComponentSize.ICON)
 
       Text(label)
         .fontSize(FontSize.SM)

@@ -1,3 +1,5 @@
+import { Spacing, FontSize } from '../../constants/DesignTokens';
+
 /**
  * 时间分隔线组件
  * 显示消息时间分组标签
@@ -9,12 +11,12 @@ export struct TimeDivider {
   build() {
     Row() {
       Text(this.timeLabel)
-        .fontSize(12)
+        .fontSize(FontSize.SM)
         .fontColor($r('app.color.font_tertiary'))
         .textAlign(TextAlign.Center)
     }
     .width('100%')
     .justifyContent(FlexAlign.Center)
-    .margin({ top: 16, bottom: 16 })
+    .margin({ top: Spacing.LG, bottom: Spacing.LG })
   }
 }

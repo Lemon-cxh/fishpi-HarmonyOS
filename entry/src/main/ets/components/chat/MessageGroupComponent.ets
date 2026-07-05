@@ -2,6 +2,7 @@ import { MessageGroup, ChatMessage } from '../../model/Message';
 import { TimeDivider } from '../common/TimeDivider';
 import { MessageBubble } from '../common/MessageBubble';
 import { MessageGroupUtil } from '../../util/MessageGroupUtil';
+import { Spacing, FontSize, ComponentSize } from '../../constants/DesignTokens';
 
 /**
  * 消息组组件
@@ -25,12 +26,12 @@ export struct MessageGroupComponent {
 
           Column() {
             Text(this.group.userName)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.brand'))
-              .margin({ bottom: 4 })
+              .margin({ bottom: Spacing.XS })
 
-            Column({ space: 4 }) {
+            Column({ space: Spacing.XS }) {
               ForEach(this.group.messages, (msg: ChatMessage, index: number) => {
                 MessageBubble({
                   message: msg,
@@ -49,33 +50,33 @@ export struct MessageGroupComponent {
           }
           .alignItems(HorizontalAlign.End)
           .constraintSize({ minWidth: 100, maxWidth: 280 })
-          .margin({ right: 12 })
+          .margin({ right: Spacing.MD })
 
           Image(this.group.userAvatarURL || '')
-            .width(40)
-            .height(40)
-            .borderRadius(20)
+            .width(ComponentSize.AVATAR_MD)
+            .height(ComponentSize.AVATAR_MD)
+            .borderRadius(ComponentSize.AVATAR_MD / 2)
             .backgroundColor($r('app.color.background_tertiary'))
         }
         .width('100%')
         .alignItems(VerticalAlign.Top)
-        .padding({ left: 16, right: 16 })
+        .padding({ left: Spacing.LG, right: Spacing.LG })
       } else {
         Row() {
           Image(this.group.userAvatarURL || '')
-            .width(40)
-            .height(40)
-            .borderRadius(20)
+            .width(ComponentSize.AVATAR_MD)
+            .height(ComponentSize.AVATAR_MD)
+            .borderRadius(ComponentSize.AVATAR_MD / 2)
             .backgroundColor($r('app.color.background_tertiary'))
 
           Column() {
             Text(this.group.userName)
-              .fontSize(14)
+              .fontSize(FontSize.MD)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.font_primary'))
-              .margin({ bottom: 4 })
+              .margin({ bottom: Spacing.XS })
 
-            Column({ space: 4 }) {
+            Column({ space: Spacing.XS }) {
               ForEach(this.group.messages, (msg: ChatMessage, index: number) => {
                 MessageBubble({
                   message: msg,
@@ -93,14 +94,14 @@ export struct MessageGroupComponent {
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
-          .margin({ left: 12 })
+          .margin({ left: Spacing.MD })
         }
         .width('100%')
         .alignItems(VerticalAlign.Top)
-        .padding({ left: 16, right: 16 })
+        .padding({ left: Spacing.LG, right: Spacing.LG })
       }
     }
     .width('100%')
-    .margin({ bottom: 12 })
+    .margin({ bottom: Spacing.MD })
   }
 }

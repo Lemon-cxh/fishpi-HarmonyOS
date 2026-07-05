@@ -3,6 +3,7 @@ import { Logger } from '../util/Logger';
 import { ThemeUtil } from '../util/ThemeUtil';
 import { Spacing, BorderRadius, FontSize, ComponentSize, AnimationDuration } from '../constants/DesignTokens';
 import { HdsNavigation, hdsMaterial, ScrollEffectType } from '@kit.UIDesignKit';
+import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 
 @Entry
 @Component
@@ -28,42 +29,43 @@ struct RegisterPage {
 
   build() {
     HdsNavigation() {
-      Scroll(this.scroller) {
+      ResponsiveContainer() {
+        Scroll(this.scroller) {
         Column() {
           Text('注册账号')
-            .fontSize(28)
+            .fontSize(FontSize.XXXL)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.font_primary'))
-            .margin({ top: 40, bottom: 40 })
+            .margin({ top: Spacing.XXXL, bottom: Spacing.XXXL })
 
           TextInput({ placeholder: '用户名' })
             .width('80%')
-            .height(50)
+            .height(ComponentSize.INPUT_LG)
             .backgroundColor($r('app.color.card_background'))
             .borderRadius(BorderRadius.MD)
-            .margin({ bottom: 20 })
+            .margin({ bottom: Spacing.LG_PLUS })
             .onChange((value: string) => {
               this.viewModel.userName = value;
             })
 
           TextInput({ placeholder: '密码' })
             .width('80%')
-            .height(50)
+            .height(ComponentSize.INPUT_LG)
             .type(InputType.Password)
             .backgroundColor($r('app.color.card_background'))
             .borderRadius(BorderRadius.MD)
-            .margin({ bottom: 20 })
+            .margin({ bottom: Spacing.LG_PLUS })
             .onChange((value: string) => {
               this.viewModel.userPass = value;
             })
 
           TextInput({ placeholder: '确认密码' })
             .width('80%')
-            .height(50)
+            .height(ComponentSize.INPUT_LG)
             .type(InputType.Password)
             .backgroundColor($r('app.color.card_background'))
             .borderRadius(BorderRadius.MD)
-            .margin({ bottom: 20 })
+            .margin({ bottom: Spacing.LG_PLUS })
             .onChange((value: string) => {
               this.viewModel.confirmPass = value;
             })
@@ -71,14 +73,14 @@ struct RegisterPage {
           if (this.viewModel.errorMsg) {
             Text(this.viewModel.errorMsg)
               .fontColor($r('app.color.color_warning'))
-              .fontSize(14)
-              .margin({ bottom: 20 })
+              .fontSize(FontSize.MD)
+              .margin({ bottom: Spacing.LG_PLUS })
           }
 
           Button(this.viewModel.isLoading ? '注册中...' : '注册')
             .type(ButtonType.Capsule)
             .width('80%')
-            .height(50)
+            .height(ComponentSize.BUTTON_LG)
             .backgroundColor($r('app.color.brand'))
             .fontColor($r('app.color.font_on_primary'))
             .fontSize(FontSize.LG)
@@ -102,11 +104,11 @@ struct RegisterPage {
             .onClick(() => {
               this.handleRegister();
             })
-            .margin({ bottom: 20 })
+            .margin({ bottom: Spacing.LG_PLUS })
 
           Text('已有账号？返回登录')
             .fontColor($r('app.color.brand'))
-            .fontSize(14)
+            .fontSize(FontSize.MD)
             .onClick(() => {
               try {
                 this.getUIContext().getRouter().back();
@@ -121,6 +123,7 @@ struct RegisterPage {
       .width('100%')
       .height('100%')
       .clip(false)
+      }
     }
     .titleBar({
       enableComponentSafeArea: true,

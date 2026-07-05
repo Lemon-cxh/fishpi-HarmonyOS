@@ -1,6 +1,7 @@
 import { ChatMessage, BubbleStyle } from '../../model/Message';
 import { MessageContent } from './MessageContent';
 import { MessageGroupUtil } from '../../util/MessageGroupUtil';
+import { Spacing, FontSize, ComponentSize } from '../../constants/DesignTokens';
 
 /**
  * 消息气泡组件
@@ -21,30 +22,30 @@ export struct MessageBubble {
         // 红包消息样式
         Row() {
           Image($r('sys.symbol.gift'))
-            .width(24)
-            .height(24)
-            .margin({ right: 8 })
+            .width(ComponentSize.ICON)
+            .height(ComponentSize.ICON)
+            .margin({ right: Spacing.SM })
 
           Column() {
             Text('红包')
-              .fontSize(15)
+              .fontSize(FontSize.MLG)
 .fontColor($r('app.color.red_packet_fg'))
             .fontWeight(FontWeight.Medium)
 
             if (this.message.content) {
               Text(this.message.content)
-                .fontSize(13)
+                .fontSize(FontSize.SMD)
                 .fontColor($r('app.color.red_packet_fg'))
                 .maxLines(2)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .margin({ top: 4 })
+                .margin({ top: Spacing.XS })
             }
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
         }
         .width('100%')
-        .padding(12)
+        .padding(Spacing.MD)
         .backgroundColor($r('app.color.red_packet_bg'))
         .border({ width: 1, color: $r('app.color.red_packet_fg') })
         .borderRadius({
@@ -61,7 +62,7 @@ export struct MessageBubble {
             md: this.message.md 
           })
         }
-        .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+        .padding({ left: Spacing.MD, right: Spacing.MD, top: Spacing.SM, bottom: Spacing.SM })
         .backgroundColor(this.isSelf ? $r('app.color.card_background') : $r('app.color.light_background'))
         .borderRadius({
           topLeft: this.bubbleStyle.topLeft,

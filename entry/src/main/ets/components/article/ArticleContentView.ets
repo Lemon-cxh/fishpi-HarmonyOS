@@ -2,6 +2,7 @@ import { Article } from '../../model/Article';
 import { processText } from '../../util/EmojiUtil';
 import { Markdown, MarkdownController } from '@luvi/lv-markdown-in';
 import hilog from '@ohos.hilog';
+import { Spacing, FontSize, ComponentSize } from '../../constants/DesignTokens';
 
 @Component
 export struct ArticleContentView {
@@ -21,15 +22,15 @@ export struct ArticleContentView {
       if (!this.shouldRenderContent) {
         Column() {
           LoadingProgress()
-            .width(30)
-            .height(30)
+            .width(ComponentSize.LOADER_SM)
+            .height(ComponentSize.LOADER_SM)
           Text('内容加载中...')
-            .fontSize(12)
+            .fontSize(FontSize.SM)
             .fontColor($r('app.color.font_tertiary'))
-            .margin({ top: 8 })
+            .margin({ top: Spacing.SM })
         }
         .width('100%')
-        .height(200)
+         .height(ComponentSize.CONTENT_PLACEHOLDER)
         .justifyContent(FlexAlign.Center)
       } else if (this.useMarkdown) {
         Markdown({
@@ -42,7 +43,7 @@ export struct ArticleContentView {
       }
     }
     .width('100%')
-    .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+    .padding({ left: Spacing.LG, right: Spacing.LG, top: Spacing.SM, bottom: Spacing.SM })
     .backgroundColor($r('app.color.background_primary'))
   }
 }
