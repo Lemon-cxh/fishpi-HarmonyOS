@@ -2,12 +2,45 @@ import { ArticleRepository } from '../repository/ArticleRepository';
 import { Article } from '../model/Article';
 
 @Observed
-export class TabData {
-  articles: Article[] = [];
+export class TabData implements IDataSource {
+  private articles: Article[] = [];
+  private listeners: DataChangeListener[] = [];
   currentPage: number = 1;
   hasMore: boolean = true;
   loaded: boolean = false;
   isLoading: boolean = false;
+
+  totalCount(): number {
+    return this.articles.length;
+  }
+
+  getData(index: number): Article {
+    return this.articles[index];
+  }
+
+  registerDataChangeListener(listener: DataChangeListener): void {
+    if (this.listeners.indexOf(listener) < 0) {
+      this.listeners.push(listener);
+    }
+  }
+
+  unregisterDataChangeListener(listener: DataChangeListener): void {
+    const index = this.listeners.indexOf(listener);
+    if (index >= 0) {
+      this.listeners.splice(index, 1);
+    }
+  }
+
+  applyPage(articles: Article[]): void {
+    if (this.currentPage === 1) {
+      this.articles = articles;
+    } else {
+      this.articles.push(...articles);
+    }
+    this.hasMore = articles.length >= 20;
+    this.loaded = true;
+    this.listeners.forEach((listener: DataChangeListener) => listener.onDataReloaded());
+  }
 }
 
 @Observed
@@ -41,13 +74,7 @@ export class ArticleListViewModel {
       const response = await this.articleRepo.getArticles(path, tabData.currentPage);
 
       if (response.code === 0 && response.data && response.data.articles) {
-        if (tabData.currentPage === 1) {
-          tabData.articles = response.data.articles;
-        } else {
-          tabData.articles = [...tabData.articles, ...response.data.articles];
-        }
-        tabData.hasMore = response.data.articles.length >= 20;
-        tabData.loaded = true;
+        tabData.applyPage(response.data.articles);
       }
     } catch (err) {
       // 加载文章失败
