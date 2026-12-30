@@ -1,6 +1,6 @@
 import { Spacing, BorderRadius, FontSize, ComponentSize } from '../../constants/DesignTokens';
 import { Article } from '../../model/Article';
-import { ArticleListViewModel, TabData } from '../../viewmodel/ArticleListViewModel';
+import { ArticleListViewModel } from '../../viewmodel/ArticleListViewModel';
 import { processText } from '../../util/EmojiUtil';
 import { TimeUtil } from '../../util/TimeUtil';
 import { RouterConstants } from '../../constants/RouterConstants';
@@ -93,7 +93,7 @@ export struct ArticleListView {
   @Builder
   ArticleListBuilder(tabIndex: number) {
     List({ scroller: this.scrollers[tabIndex] }) {
-      ForEach(this.viewModel.tabDataList[tabIndex].articles, (article: Article) => {
+      LazyForEach(this.viewModel.tabDataList[tabIndex], (article: Article) => {
         ListItem() {
           this.ArticleCard(article)
         }
